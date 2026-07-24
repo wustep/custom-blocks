@@ -1,0 +1,112 @@
+:root {
+	font-family:
+		ui-sans-serif,
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		sans-serif;
+	color-scheme: light dark;
+
+	--nds-space-1: 2px;
+	--nds-space-2: 4px;
+	--nds-space-3: 6px;
+	--nds-space-4: 8px;
+	--nds-space-5: 10px;
+	--nds-space-6: 12px;
+	--nds-space-7: 14px;
+	--nds-space-8: 16px;
+	--nds-space-10: 20px;
+	--nds-space-12: 24px;
+
+	--nds-radius-small: 3px;
+	--nds-radius-medium: 5px;
+	--nds-radius-large: 8px;
+	--nds-radius-pill: 999px;
+
+	--nds-font-small: 11px;
+	--nds-font-body-small: 12px;
+	--nds-font-body: 14px;
+	--nds-font-title: 16px;
+	--nds-line-tight: 1.25;
+	--nds-line-body: 1.45;
+
+	--nds-bg-primary: #ffffff;
+	--nds-bg-secondary: #f7f7f5;
+	--nds-bg-tertiary: #f1f1ef;
+	--nds-bg-hover: #efefed;
+	--nds-bg-selected: #e8f2fb;
+	--nds-text-primary: #37352f;
+	--nds-text-secondary: #787774;
+	--nds-text-tertiary: #9b9a97;
+	--nds-border-subtle: #e9e9e7;
+	--nds-border-strong: #d3d3d0;
+	--nds-icon-default: #91918e;
+	--nds-icon-hover: #565550;
+	--nds-focus: #2383e2;
+	--nds-blue-text: #0b6e99;
+	--nds-blue-bg: #e7f3f8;
+	--nds-green-text: #0f7b6c;
+	--nds-green-bg: #dbeddb;
+	--nds-purple-text: #6940a5;
+	--nds-purple-bg: #eae4f2;
+	--nds-pink-text: #ad1a72;
+	--nds-pink-bg: #f4dfeb;
+	--nds-orange-text: #d9730d;
+	--nds-orange-bg: #fadec9;
+	--nds-brown-text: #9f6b53;
+	--nds-brown-bg: #eee0da;
+	--nds-gray-text: #787774;
+	--nds-gray-bg: #e3e2e0;
+	--nds-yellow-text: #9a6d00;
+	--nds-yellow-bg: #fbe9a7;
+	--nds-red-text: #eb5757;
+	--nds-red-bg: #fdebec;
+	--nds-keyboard-bed: #e8e8e5;
+	--nds-key-face: #fbfbfa;
+	--nds-key-border: #c9c9c5;
+	--nds-key-label: #4f4e49;
+	--nds-shadow-key:
+		0 2px 0 #b8b8b4, inset 0 1px 0 rgb(255 255 255 / 86%);
+	--nds-shadow-focus: 0 0 0 2px rgb(35 131 226 / 28%);
+}
+
+[data-display-mode="dark"] {
+	--nds-bg-primary: #191919;
+	--nds-bg-secondary: #202020;
+	--nds-bg-tertiary: #292929;
+	--nds-bg-hover: #2f2f2f;
+	--nds-bg-selected: #14395b;
+	--nds-text-primary: #ffffffcf;
+	--nds-text-secondary: #ffffff71;
+	--nds-text-tertiary: #ffffff52;
+	--nds-border-subtle: #ffffff18;
+	--nds-border-strong: #ffffff2d;
+	--nds-icon-default: #ffffff5c;
+	--nds-icon-hover: #ffffffcf;
+	--nds-focus: #529cca;
+	--nds-blue-text: #6bb6d7;
+	--nds-blue-bg: #16425b;
+	--nds-green-text: #4dab9a;
+	--nds-green-bg: #1c382f;
+	--nds-purple-text: #a78bca;
+	--nds-purple-bg: #352b45;
+	--nds-pink-text: #e255a1;
+	--nds-pink-bg: #4c253b;
+	--nds-orange-text: #e89a5c;
+	--nds-orange-bg: #4a3020;
+	--nds-brown-text: #ba856f;
+	--nds-brown-bg: #3d2d27;
+	--nds-gray-text: #b4b4b1;
+	--nds-gray-bg: #363633;
+	--nds-yellow-text: #f2c14e;
+	--nds-yellow-bg: #4a3b12;
+	--nds-red-text: #ff7369;
+	--nds-red-bg: #4f2022;
+	--nds-keyboard-bed: #111111;
+	--nds-key-face: #292929;
+	--nds-key-border: #40403d;
+	--nds-key-label: #dededb;
+	--nds-shadow-key:
+		0 2px 0 #050505, inset 0 1px 0 rgb(255 255 255 / 9%);
+	--nds-shadow-focus: 0 0 0 2px rgb(82 156 202 / 34%);
+}

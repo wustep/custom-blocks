@@ -1,0 +1,31 @@
+{
+	"name": "@notionhq/workers-template",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "tsc",
+		"check": "tsc --noEmit && tsc -p views/keyboard-shortcuts/tsconfig.json",
+		"dev:block": "vite --config views/keyboard-shortcuts/vite.config.ts",
+		"build:block": "vite build --config views/keyboard-shortcuts/vite.config.ts"
+	},
+	"engines": {
+		"node": ">=22.0.0",
+		"npm": ">=10.9.2"
+	},
+	"devDependencies": {
+		"@types/node": "^22.9.0",
+		"@types/react": "^19.2.17",
+		"@types/react-dom": "^19.2.3",
+		"@vitejs/plugin-react": "^6.0.4",
+		"tsx": "^4.20.6",
+		"typescript": "^5.8.0",
+		"vite": "^8.1.5"
+	},
+	"dependencies": {
+		"@notionhq/custom-blocks": "^0.1.1",
+		"@notionhq/workers": ">=0.0.0",
+		"react": "^19.2.8",
+		"react-dom": "^19.2.8"
+	}
+}
