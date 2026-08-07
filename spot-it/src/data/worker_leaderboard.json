@@ -1,0 +1,36 @@
+{
+  "type": "worker",
+  "key": "worker_leaderboard",
+  "name": "Spot-it leaderboard",
+  "schema": {
+    "player": {
+      "name": "player",
+      "type": "title"
+    },
+    "correct": {
+      "name": "correct",
+      "type": "number"
+    },
+    "wrong": {
+      "name": "wrong",
+      "type": "number"
+    },
+    "average_time": {
+      "name": "average_time",
+      "type": "number"
+    },
+    "worst_time": {
+      "name": "worst_time",
+      "type": "number"
+    },
+    "best_time": {
+      "name": "best_time",
+      "type": "number"
+    },
+    "score": {
+      "name": "score",
+      "type": "number"
+    }
+  },
+  "rows": []
+}
