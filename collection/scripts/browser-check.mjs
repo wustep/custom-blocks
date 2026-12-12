@@ -35,7 +35,7 @@ async function inspect(name, ready) {
     await app.locator("html[data-display-mode=" + theme.toLowerCase() + "]").waitFor()
     await ready.waitFor()
     await page.mouse.move(0, 0)
-    for (const width of [390, 490, desktop.width]) {
+    for (const width of [345, 390, 490, desktop.width]) {
       await page.setViewportSize({ ...desktop, width })
       await app.locator("body").evaluate(async (el) => {
         await document.fonts.ready
@@ -44,6 +44,14 @@ async function inspect(name, ready) {
       })
     }
     assert.equal(await app.getByRole("alert").count(), 0)
+    assert.equal(await app.locator(".mappings").count(), 0)
+    // Notion's reduced-motion token sets transitions to 0.01 ms.
+    assert.ok(
+      await app
+        .locator("button")
+        .first()
+        .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration) <= 0.00001),
+    )
     if (output) {
       const path = join(output, slug + (theme === "Dark" ? "-dark" : "") + ".png")
       // Wait for Notion to resize its iframe after restoring the desktop width.
@@ -61,6 +69,7 @@ async function inspect(name, ready) {
 }
 
 try {
+  await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("http://localhost:" + port)
   const slider = app.getByRole("slider")
   await inspect("Post Arc", slider)
@@ -74,6 +83,11 @@ try {
     .selectOption({ label: "A little tool for swapping plant cuttings" })
   await byText("at 52h").waitFor()
   assert.equal(await byText("Day 3 · 86%").count(), 0)
+
+  await app
+    .getByLabel("Post", { exact: true })
+    .selectOption({ label: "An untimed sketch · No data" })
+  await app.getByText(/No linked view counts/).waitFor()
 
   await inspect("Word Recall", button("Reveal word"))
   await button("Hint").click()
@@ -129,8 +143,68 @@ try {
   await app.getByLabel("Film list").selectOption("Watched")
   await app.getByLabel("Minimum rating").selectOption("4.5")
   await app.getByText(/^5 films ·/).waitFor()
+
+  await inspect("Byte Ladder", byText("20,761,804").first())
+  await button("All runs 8").click()
+  await button(/Two dictionary passes/).click()
+  await byText("Extra dictionary cost offset the match savings.").waitFor()
+  await app.getByLabel("Dataset").selectOption("slice")
+  await byText("309,311").first().waitFor()
+  assert.equal(await button(/Two dictionary/).count(), 0)
+
+  await inspect("Tool Match", app.getByLabel("Left tool"))
+  await button("Kite").click()
+  await button("Scribe").click()
+  await byText("3 of 7 active tools").waitFor()
+  await app.getByLabel("Left tool").selectOption({ label: "Plume" })
+  await button("Differences only").click()
+  await button("Shellkit").click()
+  await byText("1 of 7 active tools").waitFor()
+  await button("Folio").click()
+  await button("Clear filters").click()
+  await button("Untried only").click()
+  await byText("4 of 7 active tools").waitFor()
+
+  await inspect("Action Inbox", app.getByRole("heading", { name: "Publish the field notes" }))
+  await button("Next request").click()
+  await app.getByRole("heading", { name: "Move the rehearsal" }).waitFor()
+  await button("Filter by Calendar").click()
+  assert.equal(await button("Next request").isDisabled(), true)
+  await button("Errors 1").click()
+  await app.getByRole("heading", { name: "Reserve the workshop" }).waitFor()
+  await app.getByLabel("Action tag").selectOption("Publishing")
+  await app.getByText("No failed actions.").waitFor()
+
+  await inspect("Memory Audit", button("Review 4"))
+  await button("Review 4").click()
+  assert.equal(await button(/Marble/).count(), 0)
+  await button(/Sprout/).click()
+  await byText("No memory file matches this agent.").waitFor()
+  await button(/Atlas/).click()
+  await byText("Filed the weekly route notes").waitFor()
+
+  await inspect("Sync Reel", byText("Import 311"))
+  await button("Errors 2").click()
+  await byText("Import 308").waitFor()
+  await button(/Error · Import 308/).press("Home")
+  await byText("Import 304").waitFor()
+  await button("Newer run").click()
+  await byText("Import 308").waitFor()
+  await button(/Changes/).click()
+  await byText("Import 311").waitFor()
+
   assert.deepEqual(errors, [])
-  console.log("All five interaction checks passed")
+  console.log("All ten interaction checks passed")
+} catch (error) {
+  console.error(
+    (
+      await app
+        .locator("body")
+        .innerText({ timeout: 2000 })
+        .catch(() => "")
+    ).slice(0, 1000),
+  )
+  throw error
 } finally {
   await browser.close()
 }

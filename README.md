@@ -1,6 +1,6 @@
 # Notion custom blocks
 
-Five interactive blocks in [one Worker](collection/). Each uses live Notion data, follows the viewer’s theme and fits a narrow page column.
+Ten interactive blocks in [one Worker](collection/). Each uses live Notion data, follows the viewer’s theme and fits a narrow page column.
 
 | Block | Insert | Worker key | What it does |
 | --- | --- | --- | --- |
@@ -9,6 +9,11 @@ Five interactive blocks in [one Worker](collection/). Each uses live Notion data
 | [Agent Pulse](collection/blocks/agent-pulse/) | `/agent-pulse` | `agentPulse` | Find agents that have gone unusually quiet and open their last logged action. |
 | [Forecast Check](collection/blocks/forecast-check/) | `/forecast-check` | `forecastCheck` | Compare predictions with outcomes, inspect the Brier score and open questions due soon. |
 | [Double Feature](collection/blocks/double-feature/) | `/double-feature` | `doubleFeature` | Pair films from a viewing log, pin a favorite and shuffle its companion. |
+| [Byte Ladder](collection/blocks/byte-ladder/) | `/byte-ladder` | `byteLadder` | Follow compression records by dataset and inspect the change each experiment made. |
+| [Tool Match](collection/blocks/tool-match/) | `/tool-match` | `toolMatch` | Find active tools that support a combination of harnesses and compare two side by side. |
+| [Action Inbox](collection/blocks/action-inbox/) | `/action-inbox` | `actionInbox` | Review pending requests and failed actions by tag, then open the original page. |
+| [Memory Audit](collection/blocks/memory-audit/) | `/memory-audit` | `memoryAudit` | Find agents without a memory file and see activity since the last sync. |
+| [Sync Reel](collection/blocks/sync-reel/) | `/sync-reel` | `syncReel` | Step through film imports or jump to runs with changes or errors. |
 
 ## Try locally
 
@@ -20,9 +25,9 @@ npm ci
 npm run dev
 ```
 
-Open the printed dev shell URL. The script generates seven fictional sources under `data/` and starts `ntn workers customblocks dev`. No account is needed. Switch blocks in the toolbar. **Appearance** changes the theme, **Bindings** shows the field mappings and **Workspace** shows the sample rows. Local grading changes only the shell’s in-memory rows.
+Open the printed dev shell URL. The script generates twelve fictional sources under `data/` and starts `ntn workers customblocks dev`. No account is needed. Switch blocks in the toolbar. **Appearance** changes the theme, **Bindings** shows the source connections and **Workspace** shows the sample rows. Local grading changes only the shell’s in-memory rows.
 
-## Deploy all five
+## Deploy the collection
 
 After signing in to the intended Notion workspace, run this from the repository root with dependencies installed.
 
@@ -34,21 +39,34 @@ The [deploy script](collection/scripts/deploy.mjs) runs `ntn workers deploy --na
 
 ## Bind data
 
-Choose an existing data source for each slot and map the properties by type. Column names can differ. Each viewer needs access to the bound sources. See [Notion’s binding guide](https://developers.notion.com/custom-blocks/guides/bind-query-data).
+Choose an existing source for each slot in **Settings → Data access**. Each viewer needs access to the selected sources. Read-only slots match visible columns at runtime. Word Reviews uses explicit Notion property mappings because it stores a schedule. See [Notion’s binding guide](https://developers.notion.com/custom-blocks/guides/bind-query-data).
 
-| Block | Slot | Source | Properties |
-| --- | --- | --- | --- |
-| Post Arc | `posts` | X Posts | Name (title), Post ID (text), Impressions, Likes, Reposts, Replies and Bookmarks (numbers) |
-| Post Arc | `tracking` | X View Tracking | Post (relation to X Posts), Views (cumulative number), Measured at (date with time) |
-| Word Recall | `words` | New Words | Word (title), Definition, Examples and Pronunciation (text), Part of speech (select) |
-| Word Recall | `reviews` | Word Reviews | Card (title), Due (date), Interval (number) |
-| Agent Pulse | `log` | Agent Log | Action (title), Agent (select), Logged at (created time) |
-| Forecast Check | `predictions` | Predictions | Prediction (title), Probability (number), Resolve date (date), Outcome (select) |
-| Double Feature | `films` | Films | Name (title), Rating (number) |
+The table lists the default columns in [sources.ts](collection/src/sources.ts). Text means rich text. The block can still run without the columns in the last column.
 
-**Word Reviews is a separate, private data source for one learner.** Bind an empty source with those three fields. The block inserts or updates one schedule row per word, using its Notion reference as the card title. Anyone sharing this source shares the schedule. Keep its audience as narrow as the vocabulary source. No block creates a database, adds columns or requests external network access. All other sources are read-only.
+| Block | Slot | Source | Required fields | Optional fields |
+| --- | --- | --- | --- | --- |
+| Post Arc | `posts` | X Posts | Name (title), Post ID (text), Impressions, Likes, Reposts, Replies, Bookmarks (numbers) | Posted (date), Quotes (number) |
+| Post Arc | `tracking` | X View Tracking | X Post (relation to posts), Recorded at (date with time), Views (cumulative number) | Hours since posting (number) |
+| Word Recall | `words` | New Words | Word (title), Definition (text) | Examples, Pronunciation (text), Part of speech (select) |
+| Word Recall | `reviews` | Word Reviews | Card (title), Due (date), Interval (number) | |
+| Agent Pulse and Memory Audit | `log` | Agent Log | Action (title), Agent (select), Created Time (created time) | |
+| Forecast Check | `predictions` | Predictions | Name (title), P (number), Date (date), Status (status), Archived (checkbox) | |
+| Double Feature | `films` | Films | Title (title), Rating (star select or number) | Status (select), Runtime minutes (number) |
+| Byte Ladder | `experiments` | Compression experiments | Idea (title), Status, Technique family, Dataset (selects), Result bytes (number), Created (created time) | Commit, Notes (text) |
+| Tool Match | `tools` | Coding tools | Name (title), Category, Local vs cloud, Open source, Pricing, Status (selects), Harnesses, Models (multi-selects), Tried (checkbox) | |
+| Action Inbox | `actions` | Agent actions | Action (title), Description (text), Status (status), Tags (multi-select) | |
+| Memory Audit | `memories` | Agent memories | Name (title), Agent, Status (selects), Last synced (date) | Vendor (select), Role (text) |
+| Sync Reel | `runs` | Film sync runs | Run ID (title), Started (date), Added, Updated, Errors (numbers) | Notes (text) |
 
-**Check types before first deployment.** If your timestamps use a different type, your outcome is a Status, or your film rating is a Select, change the corresponding declaration in [sources.ts](collection/src/sources.ts) before deploying. The readers support those variants. Use event outcomes such as Yes and No. [Block notes](collection/README.md) cover other labels, score units and limits.
+**Word Reviews is a separate, private data source for one learner.** Bind an empty source with those three fields. The block inserts or updates one schedule row per word, using its Notion reference as the card title. Anyone sharing this source shares the schedule. Keep its audience as narrow as the vocabulary source. All other sources are read-only. The blocks require no external network grants and create no databases or columns.
+
+### If columns differ
+
+The [column resolver](collection/blocks/shared/bindings.ts) checks explicit bindings first. For reads it matches names regardless of case, spacing, underscores or hyphens, then checks aliases and compatible types. It recognizes a unique title, date and created time, status and select, single and multiple tags, and numeric or star ratings. The block shows which alternate fields it used.
+
+For missing or ambiguous fields, the block names the slot and property and offers any compatible unused columns. A manual selection lasts for the current view. For a permanent custom name, add an alias in the resolver or adjust the default in `src/sources.ts`. If the host prompts for a connection, bind the source first. Map all three review fields explicitly in **Data access**.
+
+[Block notes](collection/README.md) cover scoring, filters, keyboard controls and limits.
 
 ## Verify
 
