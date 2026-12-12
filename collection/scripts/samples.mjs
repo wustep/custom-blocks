@@ -369,3 +369,24 @@ sample(
     tags,
   })),
 )
+
+sample(
+  "memories",
+  [
+    ["Atlas", "Route planner for the walking club.", "Seeded", "Canopy", -2],
+    ["Beacon", "Checks coastal conditions for the sailing team.", "Seeded", "Canopy", -1],
+    ["Finch", "Labels birdsong in field recordings.", "Empty", "Perch", null],
+    ["Marble", "Maintains the sample index.", "Protected", "Foundry", -7],
+    ["Orbit", "Collects updates for the morning bulletin.", "Seeded", "Perch", -4],
+    ["Tally", "Keeps the order book current.", "Seeded", "Foundry", 0],
+    ["Clover", "Retired event scheduler.", "Archived", "Canopy", -10],
+  ].map(([agent, role, status, vendor, offset], i) => ({
+    id: "file-" + i,
+    name: agent.toLowerCase() + "-notes.md",
+    agent,
+    role,
+    status,
+    vendor,
+    synced: offset === null ? null : day(offset),
+  })),
+)

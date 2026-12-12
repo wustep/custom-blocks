@@ -78,3 +78,11 @@ worker.customBlock("actionInbox", {
   dataSources: { actions: sources.actions },
   grants: [{ action: "page.read", resource: "data_source:actions" }],
 })
+
+worker.customBlock("memoryAudit", {
+  ...frontend("memory-audit", "Memory Audit", "🗂️"),
+  description:
+    "Check memory files against logged activity, and surface missing files and events after a sync.",
+  dataSources: { memories: sources.memories, log: sources.log },
+  grants: [{ action: "page.read", resource: ["data_source:memories", "data_source:log"] }],
+})

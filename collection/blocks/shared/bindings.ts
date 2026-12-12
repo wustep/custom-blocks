@@ -11,6 +11,9 @@ type Schema = {
 const aliases: Record<string, string[]> = {
   Description: ["Details", "Summary"],
   Tags: ["Labels", "Topics"],
+  "Last synced": ["Synced at", "Last sync"],
+  Vendor: ["Provider"],
+  Role: ["Purpose"],
   Category: ["Kind", "Type"],
   Harnesses: ["Harness", "Supported harnesses"],
   Models: ["Model", "Supported models"],

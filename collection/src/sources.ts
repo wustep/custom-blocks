@@ -109,4 +109,15 @@ export const sources = {
       tags: { name: "Tags", type: "multi_select" },
     },
   },
+  memories: {
+    name: "Memories",
+    properties: {
+      name: { name: "Name", type: "title" },
+      agent: { name: "Agent", type: "select" },
+      role: { name: "Role", type: "rich_text" },
+      status: { name: "Status", type: "select" },
+      vendor: { name: "Vendor", type: "select" },
+      synced: { name: "Last synced", type: "date" },
+    },
+  },
 } as const
