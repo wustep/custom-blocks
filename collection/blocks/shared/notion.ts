@@ -25,7 +25,11 @@ export function useRows(
   const schema = sources[key]
   let problem: string | undefined
   if (meta.status === "error" || result.status === "error") {
-    problem = "Check access to " + schema.name + " and its property mappings in Data access."
+    problem =
+      "Check access to " +
+      schema.name +
+      " and its property mappings in Data access. " +
+      (result.error?.message ?? "")
   } else if (meta.type === "available") {
     const missing = Object.entries(schema.properties).filter(
       ([key, prop]) => meta.getPropertyByKey(key)?.type !== prop.type,

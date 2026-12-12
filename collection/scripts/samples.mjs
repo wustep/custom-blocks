@@ -1,5 +1,6 @@
 // The shell keeps edits in memory. Never overwrite an existing local sample file.
 import { mkdirSync, writeFileSync } from "node:fs"
+import { randomUUID } from "node:crypto"
 import { sources } from "../src/sources.ts"
 import { dayKey, shiftDay } from "../blocks/shared/date.ts"
 
@@ -27,7 +28,7 @@ const posts = [
   ["What a year of drawing every morning taught me", 19407, 904, 121, 37, 406, 105],
   ["A little tool for swapping plant cuttings", 6872, 392, 64, 28, 151, 52],
 ].map(([name, impressions, likes, reposts, replies, bookmarks, hours], i) => {
-  const id = "demo-post-" + i
+  const id = randomUUID()
   const start = Date.now() - hours * hour
   const postId = String(BigInt(start - 1288834974657) << 22n)
   const growth = (h) =>
@@ -175,13 +176,13 @@ sample(
   "films",
   [
     ["The Last Ferry", 5],
-    ["Orbit in Blue", 4.5],
+    ["Orbit in Blue", 5],
     ["A Small Eclipse", 4],
     ["Rooftop Almanac", 3.5],
     ["Northbound Letters", 4],
     ["Slow Telegraph", 4.5],
     ["The Borrowed Bell", 3],
-    ["Citrus Season", 5],
+    ["Citrus Season", 4.5],
     ["The Paper Parade", 4],
     ["An Ocean of Ink", 3.5],
     ["Out Past the Dunes", 4.5],
