@@ -1,0 +1,116 @@
+#root {
+  --accent: var(--purple);
+}
+main {
+  max-width: 780px;
+}
+.counts,
+.tools,
+.grades {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.counts {
+  font-size: 13px;
+  color: var(--muted);
+}
+.counts span:first-child {
+  font-weight: 550;
+  color: var(--accent);
+}
+.card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow:
+    0 6px 0 -2px var(--paper),
+    0 6px 0 -1px var(--line),
+    0 12px 0 -4px var(--bg-muted),
+    0 12px 0 -3px var(--line);
+  padding: 10px clamp(12px, 3cqi, 24px) 24px;
+  margin: 0 1px 12px;
+  background: linear-gradient(to bottom, var(--soft), transparent 66%);
+}
+.tools {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tools span:first-letter {
+  text-transform: uppercase;
+}
+.tools button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.prompt {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 22px 0 30px;
+  font-size: 16px;
+}
+.passage {
+  font: clamp(21px, 3.9cqi, 28px)/1.5 var(--font-serif);
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+  max-width: 34ch;
+}
+.blank {
+  display: inline-block;
+  min-width: 3.7em;
+  line-height: 1.2;
+  background: var(--soft);
+  color: var(--accent);
+  text-align: left;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 4px 4px 0 0;
+  padding-left: 4px;
+}
+.prompt h2 {
+  font: 600 32px var(--font-serif);
+  color: var(--accent);
+}
+.prompt .example,
+.clue {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 48ch;
+}
+.grades {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.grades button {
+  min-height: 36px;
+}
+.grades .outline {
+  min-width: min(27%, 100px);
+}
+@container (max-width:370px) {
+  .grades .outline {
+    flex-direction: column;
+    gap: 0;
+  }
+  .prompt {
+    min-height: 150px;
+  }
+}
+.prompt > *,
+.tools > span {
+  min-width: 0;
+  max-width: 100%;
+}
+.prompt h2 {
+  display: block;
+}
+.grades .outline:enabled:hover {
+  color: var(--accent);
+  background: var(--soft);
+}

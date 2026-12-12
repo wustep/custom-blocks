@@ -1,0 +1,133 @@
+.cabinet {
+  display: grid;
+  grid-template-columns: minmax(0, 37%) minmax(0, 1fr);
+  gap: clamp(16px, 3cqi, 26px);
+}
+.scroll-list button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 9px 10px;
+}
+.scroll-list button > span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.scroll-list button[aria-pressed="true"] {
+  background: var(--soft);
+}
+.scroll-list b {
+  font-size: 14px;
+  font-weight: 570;
+}
+.scroll-list button svg:last-child {
+  color: var(--muted);
+}
+.folder {
+  width: 35px;
+  color: color-mix(in srgb, var(--blue) 78%, var(--paper));
+}
+.attention .folder {
+  color: color-mix(in srgb, var(--orange) 68%, #ffdf81);
+}
+.attention small {
+  color: var(--orange);
+}
+.file {
+  --tint: color-mix(in srgb, var(--blue) 6%, var(--paper));
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+}
+.tab {
+  background: var(--tint);
+  width: fit-content;
+  max-width: 90%;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 8px 10px 0 0;
+  position: relative;
+  top: 1px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 550;
+  padding: 7px 22px 4px 16px;
+}
+.sheet {
+  border: 1px solid var(--line);
+  background: linear-gradient(var(--tint), var(--paper) 88%);
+  border-radius: 0 10px 10px 10px;
+  padding: 18px 20px;
+  max-height: 380px;
+  overflow: auto;
+}
+.sheet h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.tag.attention {
+  background: color-mix(in srgb, var(--orange) 10%, var(--paper));
+  color: var(--orange);
+}
+.sheet p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.sheet .peek {
+  color: var(--content-primary);
+  margin: 8px 0 1px -6px;
+  max-width: 100%;
+  padding: 4px 6px;
+  justify-content: flex-start;
+}
+.file-details .peek {
+  color: var(--accent);
+}
+.latest,
+.file-details + .file-details {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 16px;
+}
+.latest h3 {
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+.latest .peek {
+  margin-top: 3px;
+  font-size: 14px;
+}
+@container (max-width:540px) {
+  .cabinet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scroll-list {
+    max-height: 165px;
+  }
+  .scroll-list button {
+    padding: 6px;
+  }
+  .scroll-list button > span {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .scroll-list small {
+    flex-shrink: 0;
+  }
+  .folder {
+    width: 27px;
+  }
+  .sheet {
+    padding: 14px;
+  }
+}
