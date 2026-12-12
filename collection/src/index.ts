@@ -70,3 +70,11 @@ worker.customBlock("toolMatch", {
   dataSources: { tools: sources.tools },
   grants: [{ action: "page.read", resource: "data_source:tools" }],
 })
+
+worker.customBlock("actionInbox", {
+  ...frontend("action-inbox", "Action Inbox", "📥"),
+  description:
+    "Read pending agent requests and failed actions by tag and open the original page to review.",
+  dataSources: { actions: sources.actions },
+  grants: [{ action: "page.read", resource: "data_source:actions" }],
+})

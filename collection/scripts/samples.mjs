@@ -323,3 +323,49 @@ sample(
     }),
   ),
 )
+
+sample(
+  "actions",
+  [
+    [
+      "Publish the field notes",
+      "Share the illustrated plant index with the volunteer group. The draft includes six new sketches and a revised trail guide.",
+      "Pending",
+      ["Publishing", "Garden"],
+    ],
+    [
+      "Move the rehearsal",
+      "Shift the weekly rehearsal to the smaller studio and notify the quartet.",
+      "Pending",
+      ["Calendar"],
+    ],
+    [
+      "Order more labels",
+      "Restock the greenhouse label printer with waterproof tape.",
+      "Pending",
+      ["Garden", "Supplies"],
+    ],
+    [
+      "Send the final proof",
+      "Forward the revised cover to the print shop.",
+      "Pending",
+      ["Publishing"],
+    ],
+    [
+      "Refresh the catalogue",
+      "The catalogue import stopped at a duplicate accession number.",
+      "Error",
+      ["Garden"],
+    ],
+    ["Reserve the workshop", "The booking window has closed.", "Error", ["Calendar"]],
+    ["Archive last winter’s plans", "Moved to the seasonal archive.", "Completed", ["Garden"]],
+    ["Schedule a reminder", "Remind the group to check the light meter.", "Approved", ["Calendar"]],
+    ["Print extra copies", "The first edition is still in stock.", "Denied", ["Publishing"]],
+  ].map(([action, description, status, tags], i) => ({
+    id: "request-" + i,
+    action,
+    description,
+    status,
+    tags,
+  })),
+)

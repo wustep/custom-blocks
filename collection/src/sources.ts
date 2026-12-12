@@ -100,4 +100,13 @@ export const sources = {
       status: { name: "Status", type: "select" },
     },
   },
+  actions: {
+    name: "Actions",
+    properties: {
+      action: { name: "Action", type: "title" },
+      description: { name: "Description", type: "rich_text" },
+      status: { name: "Status", type: "status" },
+      tags: { name: "Tags", type: "multi_select" },
+    },
+  },
 } as const
