@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit && tsc -p blocks --noEmit",
     "build": "tsc && node scripts/build.mjs",
     "check": "npm test && npm run typecheck && npm run build",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "test:browser": "node scripts/browser-check.mjs"
   },
   "engines": {
     "node": ">=24",
