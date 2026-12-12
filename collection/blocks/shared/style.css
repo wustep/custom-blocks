@@ -282,3 +282,47 @@ select:focus-visible {
   overflow: hidden;
   white-space: nowrap;
 }
+.controls,
+.spread {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.spread {
+  justify-content: space-between;
+}
+.controls > *,
+.spread > * {
+  max-width: 100%;
+}
+.scroll-list {
+  overflow: auto;
+  max-height: 340px;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.scroll-list button:focus-visible {
+  outline-offset: -2px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  font-size: 12px;
+  border-radius: 5px;
+  background: var(--bg-muted);
+  color: var(--muted);
+  max-width: 100%;
+}
+.tag.active {
+  color: var(--accent);
+  background: var(--soft);
+}
+.mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+}

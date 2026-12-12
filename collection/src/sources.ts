@@ -73,4 +73,17 @@ export const sources = {
       minutes: { name: "Runtime minutes", type: "number" },
     },
   },
+  experiments: {
+    name: "Ideas & Experiments",
+    properties: {
+      idea: { name: "Idea", type: "title" },
+      status: { name: "Status", type: "select" },
+      family: { name: "Technique family", type: "select" },
+      dataset: { name: "Dataset", type: "select" },
+      bytes: { name: "Result bytes", type: "number" },
+      created: { name: "Created", type: "created_time" },
+      commit: { name: "Commit", type: "rich_text" },
+      notes: { name: "Notes", type: "rich_text" },
+    },
+  },
 } as const

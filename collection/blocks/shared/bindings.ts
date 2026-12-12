@@ -9,6 +9,12 @@ type Schema = {
 }
 
 const aliases: Record<string, string[]> = {
+  "Result bytes": ["Bytes", "Compressed bytes", "Result size"],
+  Created: ["Created time", "Date", "Started"],
+  "Technique family": ["Technique", "Family"],
+  Dataset: ["Corpus"],
+  Commit: ["Revision", "Hash"],
+  Notes: ["Note", "Details"],
   "Post ID": ["Tweet ID", "X ID"],
   Posted: ["Published", "Posted at", "Created time"],
   Impressions: ["Views"],
@@ -38,6 +44,7 @@ const alternatives: Record<string, string[]> = {
   created_time: ["date"],
   status: ["select"],
   select: ["status"],
+  multi_select: ["select"],
 }
 const normalize = (s: string) => s.toLowerCase().replace(/[\s_-]+/g, "")
 

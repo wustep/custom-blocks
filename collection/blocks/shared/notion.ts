@@ -121,3 +121,16 @@ export function numeric(row: Row, key: string) {
     ? p.number
     : null
 }
+
+export function tags(row: Row, key: string): string[] {
+  const p = property(row, key)
+  if (!p || p.restricted) return []
+  if (p.type === "multi_select")
+    return p.multiSelect.map((o) => (o.name ?? "").trim()).filter(Boolean)
+  const value = label(row, key)
+  return value ? [value] : []
+}
+
+export function distinct(values: string[]) {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b))
+}

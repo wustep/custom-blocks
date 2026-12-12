@@ -55,3 +55,10 @@ worker.customBlock("doubleFeature", {
   dataSources: { films: sources.films },
   grants: [{ action: "page.read", resource: "data_source:films" }],
 })
+
+worker.customBlock("byteLadder", {
+  ...frontend("byte-ladder", "Byte Ladder", "🏔️"),
+  description: "Trace the experiments that reduced compressed size, one dataset at a time.",
+  dataSources: { experiments: sources.experiments },
+  grants: [{ action: "page.read", resource: "data_source:experiments" }],
+})

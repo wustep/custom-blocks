@@ -135,3 +135,46 @@ export function Mappings({ states }: { states: { note?: string }[] }) {
     </div>
   )
 }
+
+export function SourceView({
+  states,
+  children,
+}: {
+  states: { loading: boolean; problem?: string; note?: string; hasMore: boolean }[]
+  children: ReactNode
+}) {
+  return (
+    pending(...states) ?? (
+      <>
+        <Mappings states={states} />
+        {states.some((s) => s.hasMore) && (
+          <Limit>Partial results. A source exceeds the 999-row limit.</Limit>
+        )}
+        {children}
+      </>
+    )
+  )
+}
+
+export function Options({
+  label,
+  values,
+  value,
+  change,
+  all,
+}: {
+  label: string
+  values: string[]
+  value: string
+  change: (v: string) => void
+  all?: string
+}) {
+  return (
+    <Choice label={label} value={value} change={change}>
+      {all && <option value="">{all}</option>}
+      {values.map((v) => (
+        <option key={v}>{v}</option>
+      ))}
+    </Choice>
+  )
+}

@@ -223,3 +223,55 @@ sample(
     minutes: 91 + ((i * 23) % 39),
   })),
 )
+
+sample(
+  "experiments",
+  [
+    ["Static byte model", "Baseline", 22640400, "A fixed table for a first reference."],
+    [
+      "Repeat the previous match",
+      "Context mixing",
+      21189606,
+      "Remember the last offset for each context.",
+    ],
+    [
+      "Two dictionary passes",
+      "Preprocessing",
+      21780122,
+      "Extra dictionary cost offset the match savings.",
+    ],
+    [
+      "Split punctuation contexts",
+      "Tokenization",
+      21014330,
+      "Keep punctuation history separate from whitespace.",
+    ],
+    ["Decay old match weights", "Mixer", 20980642, "Age the longest matches first."],
+    ["Four prediction lanes", "Engineering", 21059082, "Faster, but with a small size penalty."],
+    [
+      "Cache word endings",
+      "Dictionary transform",
+      20813619,
+      "Reuse frequent suffixes across adjacent words.",
+    ],
+    [
+      "Gate the short contexts",
+      "Mixer",
+      20761804,
+      "Skip the shortest contexts on long repeated spans.",
+    ],
+    ["Predict section breaks", "Preprocessing", null],
+    ["Small sample baseline", "Baseline", 315806, "First pass over the small sample.", "slice"],
+    ["Share suffix tables", "Mixer", 309311, "Reuse the same model across segments.", "slice"],
+  ].map(([idea, family, bytes, notes, dataset = "enwik8"], i) => ({
+    id: "trial-" + i,
+    idea,
+    family,
+    dataset,
+    bytes,
+    notes,
+    commit: "demo-" + (i + 1),
+    status: bytes ? "done" : "running",
+    created: day(i - 12),
+  })),
+)
