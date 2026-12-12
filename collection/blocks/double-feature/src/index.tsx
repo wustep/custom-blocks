@@ -1,26 +1,38 @@
 import { useState } from "react"
 import { Clapperboard, Pin, Shuffle, Star } from "lucide-react"
 import { connect, id, label, numeric, useRows, type Row } from "../../shared/notion"
-import { Choice, Header, Limit, mount, Notice, Peek, pending } from "../../shared/ui"
-import { eligible, pair, readRating, shuffle, type Film } from "./program"
+import { Choice, Header, Limit, mount, Mappings, Notice, Peek, pending } from "../../shared/ui"
+import { duration, eligible, pair, readRating, shuffle, type Film } from "./program"
 import { Artwork } from "./Artwork"
 import "./index.css"
 
 const films = connect("films")
 function Bill({ rows }: { rows: Row[] }) {
+  const [list, setList] = useState("")
   const [filter, setFilter] = useState("")
   const [keys, choose] = useState<string[]>([])
   const [pin, keep] = useState("")
   const entries = rows.map((row) => ({
     key: id(row),
     name: label(row, "name"),
+    status: label(row, "status"),
+    minutes: numeric(row, "minutes"),
     rating: readRating(numeric(row, "rating"), label(row, "rating")),
     row,
   }))
+  const lists = [...new Set(entries.map((f) => f.status).filter(Boolean))].sort()
+  function reset(minimum = "") {
+    setFilter(minimum)
+    choose([])
+    keep("")
+  }
   const ratings = [...new Set(entries.map((f) => f.rating).filter((r) => r !== null))].sort(
     (a, b) => b - a,
   )
-  const pool = eligible(entries, filter === "" ? null : Number(filter))
+  const pool = eligible(
+    entries.filter((f) => !list || f.status === list),
+    filter === "" ? null : Number(filter),
+  )
   const current = pair(pool, keys)
   const pinned = current.some((f) => f.key === pin) ? pin : ""
   function replace(index: number, film: Film) {
@@ -31,36 +43,47 @@ function Bill({ rows }: { rows: Row[] }) {
   return (
     <>
       <Header title="Double Feature" icon={Clapperboard}>
-        {ratings.length > 0 && (
-          <Choice
-            label="Minimum rating"
-            value={filter}
-            change={(v) => {
-              setFilter(v)
-              choose([])
-              keep("")
-            }}
-          >
-            <option value="">All ratings</option>
-            {ratings.map((r) => (
-              <option key={r} value={r}>
-                {r} and up
-              </option>
-            ))}
-          </Choice>
-        )}
+        <div className="inline film-filters">
+          {(lists.length > 0 || list) && (
+            <Choice
+              label="Film list"
+              value={list}
+              change={(v) => {
+                setList(v)
+                reset()
+              }}
+            >
+              <option value="">All lists</option>
+              {lists.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </Choice>
+          )}
+          {(ratings.length > 0 || filter) && (
+            <Choice label="Minimum rating" value={filter} change={reset}>
+              <option value="">All ratings</option>
+              {ratings.map((r) => (
+                <option key={r} value={r}>
+                  {r} and up
+                </option>
+              ))}
+            </Choice>
+          )}
+        </div>
       </Header>
       {pool.length < 2 ? (
         <Notice>
           {filter
             ? "Lower the rating to include at least two films."
-            : "Add two different film titles to make a double bill."}
+            : list
+              ? "Choose a list with at least two films."
+              : "Add two different film titles to make a double bill."}
         </Notice>
       ) : (
         <>
           <div className="tickets">
             {current.map((film, i) => (
-              <article key={film.key}>
+              <article key={i} aria-label={film.name}>
                 <Artwork title={film.name} other={i === 1 ? current[0].name : undefined} />
                 <div className="caption">
                   <div className="bill-title">
@@ -103,7 +126,11 @@ function Bill({ rows }: { rows: Row[] }) {
             ))}
           </div>
           <div className="program">
-            <span className="muted">{pool.length} films</span>
+            <span className="muted" aria-live="polite">
+              {pool.length} films
+              {duration(current) && " · " + duration(current)}
+              <span className="sr-only">{current.map((f) => f.name).join(" and ")}</span>
+            </span>
             <button
               className="primary"
               disabled={pool.length <= 2}
@@ -124,6 +151,7 @@ function App() {
   return (
     pending(result) ?? (
       <>
+        <Mappings states={[result]} />
         <Bill rows={result.items} />
         {result.hasMore && <Limit>Pairing films from 999 entries.</Limit>}
       </>

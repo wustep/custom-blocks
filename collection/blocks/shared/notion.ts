@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   NotionDataSource,
   type DataSourceState,
@@ -9,47 +9,75 @@ import { useQuerySubscription } from "@notionhq/custom-blocks/react"
 import { sources } from "../../src/sources"
 import type { NotionRichTextItem } from "@notionhq/custom-blocks"
 
-export type Row = DataSourceQueryItem
-type Source = keyof typeof sources
+import { resolveColumns, type Columns, type Source } from "./bindings"
+
+export type Row = DataSourceQueryItem & { columns: Columns }
 export function connect(key: Source) {
   return { key, source: NotionDataSource.fromKey(key) }
 }
 
 export function useRows(
   { key, source }: ReturnType<typeof connect>,
-  options?: DataSourceQueryOptions,
+  options?: (columns: Columns) => DataSourceQueryOptions,
 ) {
-  const result = useQuerySubscription(source.createQuery(options), { limit: 999 })
   const [meta, setMeta] = useState<DataSourceState>({ status: "success", type: "loading" })
   useEffect(() => source.subscribe(setMeta), [source])
-  const schema = sources[key]
-  let problem: string | undefined
-  if (meta.status === "error" || result.status === "error") {
+  const slot = sources[key].name + " [" + key + "]"
+  const mapping = useMemo(
+    () =>
+      meta.status === "success" && meta.type === "available"
+        ? resolveColumns(key, meta)
+        : undefined,
+    [key, meta],
+  )
+  const columns = mapping?.columns ?? {}
+  const result = useQuerySubscription(source.createQuery(options?.(columns)), { limit: 999 })
+  let problem = mapping?.problem
+  if (meta.status === "error") {
+    problem = "Could not read " + slot + ". Check Data access and permissions."
+  } else if (meta.type === "not_bound" || meta.type === "unavailable") {
+    problem = "Connect " + slot + " in Data access and check sharing permissions."
+  } else if (!problem && result.status === "error" && mapping) {
     problem =
-      "Check access to " +
-      schema.name +
-      " and its property mappings in Data access. " +
-      (result.error?.message ?? "")
-  } else if (meta.type === "available") {
-    const missing = Object.entries(schema.properties).filter(
-      ([key, prop]) => meta.getPropertyByKey(key)?.type !== prop.type,
+      "Could not load " +
+      slot +
+      ". Check permissions and mappings in Data access. " +
+      result.error.message
+  }
+  const items = useMemo(
+    () => (mapping ? result.items.map((row) => ({ ...row, columns: mapping.columns })) : []),
+    [result.items, mapping],
+  )
+  if (!problem && mapping) {
+    const hidden = Object.values(columns).filter((col) =>
+      items.some((row) => row.data.getPropertyById(col.id)?.restricted),
     )
-    if (missing.length)
+    if (hidden.length)
       problem =
-        "Map " +
-        missing.map(([, prop]) => prop.name).join(", ") +
-        " in Data access for " +
-        schema.name +
+        "Check access to " +
+        slot +
+        ". Restricted properties include " +
+        hidden.map((col) => col.name).join(", ") +
         "."
-  } else if (meta.type !== "loading") {
-    problem = "Connect " + schema.name + " in Data access, then check sharing permissions."
   }
   return {
-    items: result.items,
+    items,
+    columns,
+    note: mapping?.note,
     hasMore: result.hasMore,
     problem,
     loading: result.status === "loading" || (meta.status === "success" && meta.type === "loading"),
   }
+}
+
+function property(row: Row, key: string) {
+  const column = row.columns[key]
+  return column ? row.data.getPropertyById(column.id) : null
+}
+
+export function checked(row: Row, key: string) {
+  const p = property(row, key)
+  return p?.type === "checkbox" && !p.restricted && p.checkbox
 }
 
 export function id(row: Row) {
@@ -68,7 +96,7 @@ function plainText(items: NotionRichTextItem[]) {
     .trim()
 }
 export function label(row: Row, key: string) {
-  const p = row.data.getPropertyByKey(key)
+  const p = property(row, key)
   if (!p || p.restricted) return ""
   switch (p.type) {
     case "title":
@@ -88,7 +116,7 @@ export function label(row: Row, key: string) {
   }
 }
 export function numeric(row: Row, key: string) {
-  const p = row.data.getPropertyByKey(key)
+  const p = property(row, key)
   return p?.type === "number" && !p.restricted && p.number !== null && Number.isFinite(p.number)
     ? p.number
     : null

@@ -79,6 +79,7 @@ figcaption:last-child {
   transform: translate(-50%, 50%);
   width: 30px;
   height: 30px;
+  min-height: 30px;
   padding: 0;
   border-radius: 50%;
 }
@@ -224,4 +225,14 @@ figcaption:last-child {
   .questions .question {
     white-space: normal;
   }
+}
+
+.node span,
+.outcomes i {
+  transition:
+    width 0.14s,
+    height 0.14s;
+}
+.node:focus-visible {
+  z-index: 2;
 }

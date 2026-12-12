@@ -22,3 +22,8 @@ test("use the first observation without a valid post ID and avoid projecting a f
     { hour: 1, views: 0, rate: -100 },
   ])
 })
+test("recover posting time from tracking hours or the posted timestamp", () => {
+  assert.equal(curve([{ ...sample(3, 4), hours: 3 }, sample(4, 6)], "").points[1].hour, 4)
+  assert.equal(curve([sample(3, 4)], "", new Date(start).toISOString()).points[0].hour, 3)
+  assert.equal(curve([sample(3, 4)], "", "2026-01-01").fromFirst, true)
+})

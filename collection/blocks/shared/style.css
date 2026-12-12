@@ -220,3 +220,65 @@ option {
     margin-bottom: 14px;
   }
 }
+.notice {
+  align-content: center;
+  gap: 9px;
+  text-wrap: balance;
+}
+.notice[role="alert"] {
+  font-weight: 500;
+}
+.mappings {
+  padding: 9px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--bg-muted);
+  border-radius: 6px;
+  margin-block: 10px;
+}
+.loading {
+  color: var(--accent);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.switch {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+button,
+select,
+.peek > span {
+  min-width: 0;
+}
+button {
+  overflow-wrap: anywhere;
+  position: relative;
+}
+button:focus-visible,
+select:focus-visible {
+  z-index: 1;
+}
+.peek:focus-visible {
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}

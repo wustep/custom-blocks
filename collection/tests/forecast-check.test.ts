@@ -21,7 +21,7 @@ test("ignore invalid, unresolved, and ambiguous outcomes, list open predictions 
       item(null, "Yes"),
       item(3, "No"),
       item(0.9, "void"),
-      item(0.8, "correct"),
+      item(0.8, "unknown"),
     ],
     1,
   )
@@ -31,4 +31,28 @@ test("ignore invalid, unresolved, and ambiguous outcomes, list open predictions 
     data.open.map((f) => f.value),
     [1, 0.2],
   )
+})
+
+test("score binary claims on the active scale and exclude partial and archived results", () => {
+  const data = analyze([
+    item(80, "Correct"),
+    item(20, "Incorrect"),
+    item(60, "Partially correct"),
+    item(75, "Ongoing", "2026-01-02"),
+    item(25, "Not started", "2026-01-01"),
+    { ...item(90, "Incorrect"), archived: true },
+    { ...item(80, "Open", "2026-01-03"), archived: true },
+  ])
+  assert.equal(data.scale, 100)
+  assert.equal(data.count, 2)
+  assert.ok(Math.abs(data.score! - 0.04) < 0.00001)
+  assert.equal(data.partial, 1)
+  assert.deepEqual(
+    data.open.map((f) => f.value),
+    [25, 75],
+  )
+  const fraction = analyze([item(0.7, "Correct"), { ...item(45, "Incorrect"), archived: true }])
+  assert.equal(fraction.scale, 1)
+  assert.equal(fraction.score, (1 - 0.7) ** 2)
+  assert.equal(analyze([item(1, "Correct")], 100).score, 0.99 ** 2)
 })

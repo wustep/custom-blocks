@@ -1,7 +1,17 @@
 import { useState } from "react"
 import { Crosshair, CalendarDays } from "lucide-react"
-import { connect, id, label, numeric, useRows } from "../../shared/notion"
-import { Header, Limit, mount, Notice, Peek, pending, useToday, Choice } from "../../shared/ui"
+import { checked, connect, id, label, numeric, useRows } from "../../shared/notion"
+import {
+  Header,
+  Limit,
+  Mappings,
+  mount,
+  Notice,
+  Peek,
+  pending,
+  useToday,
+  Choice,
+} from "../../shared/ui"
 import { localDay, shortDate } from "../../shared/date"
 import { analyze, outcome, type Bucket } from "./scoring"
 import "./index.css"
@@ -51,6 +61,14 @@ function Calibration({ buckets }: { buckets: Bucket[] }) {
               }
               aria-pressed={b === bucket}
               onClick={() => setFocus(b.index)}
+              onKeyDown={(e) => {
+                const step = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0
+                if (!step) return
+                e.preventDefault()
+                const next = (buckets.indexOf(b) + step + buckets.length) % buckets.length
+                setFocus(buckets[next].index)
+                e.currentTarget.parentElement?.querySelectorAll("button")[next].focus()
+              }}
               style={{ left: b.expected * 100 + "%", bottom: b.actual * 100 + "%" }}
             >
               <span />
@@ -69,7 +87,7 @@ function Calibration({ buckets }: { buckets: Bucket[] }) {
         <p>
           <b>{pct(bucket.actual)}</b> observed
         </p>
-        <div className="outcomes" aria-label={bucket.yes + " yes out of " + bucket.n}>
+        <div className="outcomes" aria-hidden="true">
           <i style={{ width: pct(bucket.actual) }} />
         </div>
         <div>
@@ -108,35 +126,45 @@ function App() {
   const [showAll, expand] = useState(false)
   const forecasts = result.items.map((row) => ({
     row,
+    archived: checked(row, "archived"),
     value: numeric(row, "chance"),
     result: outcome(label(row, "outcome")),
     day: localDay(label(row, "resolve")),
   }))
-  const unit =
-    scale ?? (forecasts.some((f) => f.value !== null && f.value > 1 && f.value <= 100) ? 100 : 1)
-  const { score, count, buckets, open, skipped } = analyze(forecasts, unit)
+  const {
+    score,
+    count,
+    buckets,
+    open,
+    skipped,
+    partial,
+    total,
+    scale: unit,
+  } = analyze(forecasts, scale)
   return (
     <>
       <Header title="Forecast Check" icon={Crosshair}>
         <Choice
           label="Probability scale"
-          value={String(unit)}
-          change={(v) => setScale(v === "1" ? 1 : 100)}
+          value={scale?.toString() ?? ""}
+          change={(v) => setScale(!v ? undefined : v === "1" ? 1 : 100)}
         >
+          <option value="">Auto · 0–{unit}</option>
           <option value="1">Scale 0–1</option>
           <option value="100">Scale 0–100</option>
         </Choice>
       </Header>
+      <Mappings states={[result]} />
       {pending(result) ??
-        (!forecasts.length ? (
-          <Notice>Add predictions with a probability and an outcome.</Notice>
+        (!total ? (
+          <Notice>No active predictions. Add a claim with a probability.</Notice>
         ) : (
           <>
             {result.hasMore && (
               <Limit>Based on 999 rows. Older results and open questions may be missing.</Limit>
             )}
             {score === null ? (
-              <Notice>Resolve a prediction as Yes or No to start measuring calibration.</Notice>
+              <Notice>Mark a prediction Correct or Incorrect to start scoring.</Notice>
             ) : (
               <>
                 <div className="brier">
@@ -168,12 +196,13 @@ function App() {
                   ))}
                 </div>
                 {open.length > 3 && (
-                  <button className="more" onClick={() => expand(!showAll)}>
+                  <button aria-expanded={showAll} className="more" onClick={() => expand(!showAll)}>
                     {showAll ? "Show fewer" : "Show all " + open.length}
                   </button>
                 )}
               </section>
             )}
+            {partial > 0 && <small>{partial} partially correct · excluded from score</small>}
             {skipped > 0 && (
               <Limit>Skipped {skipped} with invalid probabilities or unrecognized outcomes.</Limit>
             )}

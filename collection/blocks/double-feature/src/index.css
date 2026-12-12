@@ -109,3 +109,19 @@ article {
     height: auto;
   }
 }
+.film-filters,
+.program {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.film-filters {
+  max-width: 100%;
+}
+.stub {
+  gap: 4px;
+}
+@container (max-width: 370px) {
+  .program button {
+    flex: 1;
+  }
+}

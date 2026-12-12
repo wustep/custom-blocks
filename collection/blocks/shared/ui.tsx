@@ -2,7 +2,7 @@ import "@notionhq/custom-blocks/nds.css"
 import "@notionhq/custom-blocks/scrollbars.css"
 import { NotionCustomBlock } from "@notionhq/custom-blocks/react"
 import { openPage } from "@notionhq/custom-blocks/navigation"
-import { ArrowUpRight, ChevronDown, type LucideIcon } from "lucide-react"
+import { ArrowUpRight, ChevronDown, CircleAlert, LoaderCircle, type LucideIcon } from "lucide-react"
 import { createRoot } from "react-dom/client"
 import { useState, useEffect, type ReactNode } from "react"
 import type { Row } from "./notion"
@@ -11,7 +11,7 @@ import "./style.css"
 
 export function mount(app: ReactNode) {
   createRoot(document.getElementById("root")!).render(
-    <NotionCustomBlock fallback={<Notice>Loading…</Notice>}>
+    <NotionCustomBlock fallback={<Loading />}>
       <main>{app}</main>
     </NotionCustomBlock>,
   )
@@ -49,18 +49,30 @@ export function Header({
     </header>
   )
 }
+function Loading() {
+  return (
+    <Notice>
+      <LoaderCircle className="loading" size={20} />
+      Loading…
+    </Notice>
+  )
+}
 export function Notice({ children, error = false }: { children: ReactNode; error?: boolean }) {
   return (
     <div className="notice" role={error ? "alert" : "status"}>
+      {error && <CircleAlert size={20} />}
       {children}
     </div>
   )
 }
 
 export function pending(...states: { loading: boolean; problem?: string }[]) {
-  const problem = states.find((s) => s.problem)?.problem
+  const problem = states
+    .map((s) => s.problem)
+    .filter(Boolean)
+    .join(" ")
   if (problem) return <Notice error>{problem}</Notice>
-  if (states.some((s) => s.loading)) return <Notice>Loading…</Notice>
+  if (states.some((s) => s.loading)) return <Loading />
   return null
 }
 export function Limit({ children }: { children: ReactNode }) {
@@ -72,7 +84,7 @@ export function Limit({ children }: { children: ReactNode }) {
 }
 
 export function Peek({ row, children, name }: { row: Row; children?: ReactNode; name: string }) {
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState("")
   return (
     <button
       type="button"
@@ -81,12 +93,12 @@ export function Peek({ row, children, name }: { row: Row; children?: ReactNode; 
       className="peek"
       onClick={async () => {
         const result = await openPage(row.page, { mode: "side_peek" })
-        setFailed(result.status === "error")
+        setFailed(result.status === "error" ? row.page.target.pageId : "")
       }}
     >
       {children}
       <ArrowUpRight size={15} />
-      {failed && <small role="alert">Can't open page</small>}
+      {failed === row.page.target.pageId && <small role="alert">Can't open page</small>}
     </button>
   )
 }
@@ -107,6 +119,19 @@ export function Choice({
         {children}
       </select>
       <ChevronDown size={14} aria-hidden />
+    </div>
+  )
+}
+
+export function Mappings({ states }: { states: { note?: string }[] }) {
+  const notes = states.flatMap((s) => (s.note ? [s.note] : []))
+  if (!notes.length) return null
+  return (
+    <div className="mappings" role="status">
+      Using alternate properties
+      {notes.map((note) => (
+        <div key={note}>{note}</div>
+      ))}
     </div>
   )
 }

@@ -1,8 +1,10 @@
 export type Film = { key: string; name: string; rating: number | null }
 export function readRating(n: number | null, option: string) {
   if (n !== null) return n
+  option = option.replace(/[\s\ufe0f]/gu, "")
   if (!option) return null
-  if (/^[★⭐]+$/.test(option)) return Array.from(option).length
+  if (/^[★⭐]*½?$/.test(option))
+    return Array.from(option.replace("½", "")).length + (option.endsWith("½") ? 0.5 : 0)
   const match = option.match(/^(\d+(?:\.\d+)?)(?:\/\d+)?$/)
   return match ? Number(match[1]) : null
 }
@@ -35,4 +37,10 @@ export function shuffle(pool: Film[], current: Film[], pinned: string, random = 
   if (!pinned && fresh.length === 1) pinned = current[Math.floor(random() * current.length)].key
   const take = () => fresh.splice(Math.floor(random() * fresh.length), 1)[0].key
   return current.map((f) => (f.key === pinned || !fresh.length ? f.key : take()))
+}
+
+export function duration(pair: { minutes: number | null }[]) {
+  if (pair.length !== 2 || pair.some((f) => !f.minutes || f.minutes < 0)) return ""
+  const total = Math.round(pair[0].minutes! + pair[1].minutes!)
+  return Math.floor(total / 60) + "h " + (total % 60) + "m"
 }

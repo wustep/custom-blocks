@@ -1,8 +1,8 @@
-import { Fragment, useState, useEffect } from "react"
+import { Fragment, useRef, useState, useEffect } from "react"
 import { BookOpen, Check, Lightbulb, Layers } from "lucide-react"
 import { createPage } from "@notionhq/custom-blocks/pages"
 import { connect, id, label, numeric, useRows, type Row } from "../../shared/notion"
-import { Header, Limit, mount, Notice, Peek, pending } from "../../shared/ui"
+import { Header, Limit, mount, Mappings, Notice, Peek, pending } from "../../shared/ui"
 import { cloze, dueTime, queue, schedule, type Grade, type Review } from "./schedule"
 import "./index.css"
 
@@ -44,6 +44,10 @@ function Exercise({
   const [hint, showHint] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
+  const grades = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (revealed) grades.current?.querySelector("button")?.focus({ preventScroll: true })
+  }, [revealed])
   const parts = cloze(word, example)
   const pronunciation = label(row, "pronunciation")
   const part = label(row, "part")
@@ -92,7 +96,11 @@ function Exercise({
                   ? parts.map((s, i) => (
                       <Fragment key={i}>
                         {i > 0 && (
-                          <span aria-label="missing word" className="blank">
+                          <span
+                            role="img"
+                            aria-label={hint ? "Starts with " + word[0] : "missing word"}
+                            className="blank"
+                          >
                             {hint ? word.slice(0, 1) : "\u00a0"}
                           </span>
                         )}
@@ -107,7 +115,7 @@ function Exercise({
             </>
           )}
         </div>
-        <div className="grades">
+        <div className="grades" ref={grades} aria-busy={saving}>
           {!revealed ? (
             <button className="primary" onClick={() => reveal(true)}>
               <BookOpen size={16} />
@@ -131,6 +139,7 @@ function Exercise({
           )}
         </div>
       </section>
+      {saving && <small role="status">Saving review…</small>}
       {error && (
         <Limit>Review wasn't saved. Check edit access to Word Reviews and try again.</Limit>
       )}
@@ -147,6 +156,7 @@ function Deck({
   reviewRows: Row[]
   full: boolean
 }) {
+  const nextCard = useRef<HTMLDivElement>(null)
   const [now, setNow] = useState(Date.now)
   const [saved, setSaved] = useState<Map<string, Review>>(() => new Map())
   useEffect(() => {
@@ -195,10 +205,20 @@ function Deck({
   const { fresh, due, next } = queue(cards, byCard, now)
   const card = due[0] ?? fresh[0]
   const blocked = invalid || full
+  const previous = useRef(card?.key)
+  useEffect(() => {
+    if (
+      previous.current &&
+      previous.current !== card?.key &&
+      document.activeElement === document.body
+    )
+      nextCard.current?.querySelector<HTMLButtonElement>(".primary")?.focus({ preventScroll: true })
+    previous.current = card?.key
+  }, [card?.key])
   return (
     <>
       <Header title="Word Recall" icon={Layers}>
-        <div className="counts">
+        <div className="counts" aria-live="polite">
           <span>{due.length} due</span>
           <span>{fresh.length} new</span>
         </div>
@@ -211,29 +231,31 @@ function Deck({
           Grading paused to protect existing reviews.
         </Limit>
       )}
-      {card ? (
-        <Exercise
-          key={card.key}
-          card={card}
-          review={byCard.get(card.key)}
-          blocked={blocked || waiting.has(card.key)}
-          record={(r) => setSaved((prev) => new Map(prev).set(r.card, r))}
-        />
-      ) : cards.length ? (
-        <Notice>
-          <Check size={22} />
-          All caught up. Next review{" "}
-          {new Date(next).toLocaleString(undefined, {
-            month: "short",
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-          })}
-          .
-        </Notice>
-      ) : (
-        <Notice>Add a word and a definition to start practicing.</Notice>
-      )}
+      <div ref={nextCard}>
+        {card ? (
+          <Exercise
+            key={card.key}
+            card={card}
+            review={byCard.get(card.key)}
+            blocked={blocked || waiting.has(card.key)}
+            record={(r) => setSaved((prev) => new Map(prev).set(r.card, r))}
+          />
+        ) : cards.length ? (
+          <Notice>
+            <Check size={22} />
+            All caught up. Next review{" "}
+            {new Date(next).toLocaleString(undefined, {
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit",
+            })}
+            .
+          </Notice>
+        ) : (
+          <Notice>Add a word and a definition to start practicing.</Notice>
+        )}
+      </div>
     </>
   )
 }
@@ -244,6 +266,7 @@ function App() {
   return (
     pending(w, r) ?? (
       <>
+        <Mappings states={[w, r]} />
         <Deck wordRows={w.items} reviewRows={r.items} full={r.hasMore} />
         {w.hasMore && <Limit>Practicing a subset of 999 words.</Limit>}
       </>

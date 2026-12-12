@@ -102,3 +102,15 @@ main {
     min-height: 150px;
   }
 }
+.prompt > *,
+.tools > span {
+  min-width: 0;
+  max-width: 100%;
+}
+.prompt h2 {
+  display: block;
+}
+.grades .outline:enabled:hover {
+  color: var(--accent);
+  background: var(--soft);
+}

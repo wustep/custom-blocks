@@ -1,7 +1,7 @@
-import { useState } from "react"
-import { Bookmark, ChartSpline, Heart, MessageCircle, Repeat2 } from "lucide-react"
+import { useState, type PointerEvent } from "react"
+import { Bookmark, ChartSpline, Heart, MessageCircle, Quote, Repeat2 } from "lucide-react"
 import { connect, id, label, numeric, useRows, type Row } from "../../shared/notion"
-import { Choice, Header, Limit, mount, Notice, Peek, pending } from "../../shared/ui"
+import { Choice, Header, Limit, mount, Mappings, Notice, Peek, pending } from "../../shared/ui"
 import { curve, niceStep } from "./curve"
 import "./index.css"
 
@@ -19,7 +19,7 @@ function Arc({ data }: { data: ReturnType<typeof curve> }) {
       <Notice>
         {points.length
           ? "Waiting for a second observation."
-          : "No linked view counts yet. Check the Post relation or choose another post."}
+          : "No linked view counts yet. Check the X Post relation or choose another post."}
       </Notice>
     )
   const last = points[points.length - 1]
@@ -32,14 +32,33 @@ function Arc({ data }: { data: ReturnType<typeof curve> }) {
   const y = (v: number) => (100 * (top - v)) / (top - floor)
   const line = points.map((p, i) => x(p.hour) + "," + y(values[i])).join(" ")
   const percentage =
-    dayThree && last.views > 0 ? Math.round((100 * dayThree.views) / last.views) : null
+    !fromFirst && dayThree && last.views > 0
+      ? Math.round((100 * dayThree.views) / last.views)
+      : null
   const active = Math.min(points.length - 1, Math.max(hourly ? 1 : 0, cursor ?? points.length - 1))
   const picked = points[active]
   const ticks = Array.from(
     { length: Math.round((top - floor) / step) + 1 },
     (_, i) => floor + step * i,
   )
+  const position = hourly ? (picked.hour + points[active - 1].hour) / 2 : picked.hour
   const stride = Math.ceil(span / 24 / 6)
+  function scrub(e: PointerEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const target = ((e.clientX - rect.left) * span) / rect.width
+    const end = points.findIndex((p) => p.hour >= target)
+    setCursor(
+      hourly
+        ? end < 0
+          ? points.length - 1
+          : end
+        : points.reduce(
+            (best, p, i) =>
+              Math.abs(p.hour - target) < Math.abs(points[best].hour - target) ? i : best,
+            0,
+          ),
+    )
+  }
   return (
     <>
       <div className="reading">
@@ -50,7 +69,7 @@ function Arc({ data }: { data: ReturnType<typeof curve> }) {
             <small>at {+picked.hour.toFixed(1)}h</small>
           </span>
         </div>
-        <div className="switch">
+        <div className="switch" role="group" aria-label="Measurement">
           {["Cumulative", "Per hour"].map((t, i) => (
             <button key={t} aria-pressed={hourly === !!i} onClick={() => setHourly(!!i)}>
               {t}
@@ -74,18 +93,12 @@ function Arc({ data }: { data: ReturnType<typeof curve> }) {
             picked.hour.toFixed(1) +
             " hours"
           }
-          onPointerMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect()
-            const target = ((e.clientX - rect.left) * span) / rect.width
-            setCursor(
-              points.reduce(
-                (best, p, i) =>
-                  Math.abs(p.hour - target) < Math.abs(points[best].hour - target) ? i : best,
-                0,
-              ),
-            )
+          onPointerDown={scrub}
+          onPointerMove={scrub}
+          onPointerLeave={(e) => {
+            if (e.pointerType === "mouse") setCursor(undefined)
           }}
-          onPointerLeave={() => setCursor(undefined)}
+          onBlur={() => setCursor(undefined)}
           onKeyDown={(e) => {
             const next: Record<string, number> = {
               ArrowLeft: active - 1,
@@ -151,10 +164,10 @@ function Arc({ data }: { data: ReturnType<typeof curve> }) {
                 : ""}
             </span>
           </div>
-          {cursor !== undefined && <div className="hair" style={{ left: x(picked.hour) + "%" }} />}
+          {cursor !== undefined && <div className="hair" style={{ left: x(position) + "%" }} />}
           <span
             className="point"
-            style={{ top: y(values[active]) + "%", left: x(picked.hour) + "%" }}
+            style={{ top: y(values[active]) + "%", left: x(position) + "%" }}
           />
           {Array.from({ length: Math.floor(span / 24 / stride) + 1 }, (_, i) => (
             <small className="tick" key={i} style={{ left: x(i * 24 * stride) + "%" }}>
@@ -163,23 +176,29 @@ function Arc({ data }: { data: ReturnType<typeof curve> }) {
           ))}
         </div>
       </figure>
-      {fromFirst && <small>Time since the first observation. No usable Post ID.</small>}
+      {fromFirst && <small>Time since the first observation. Publication time unavailable.</small>}
     </>
   )
 }
 
 function Post({ row }: { row: Row }) {
-  const result = useRows(tracking, {
-    filter: { key: "post", relation: { contains: row.page } },
-    sorts: [{ key: "time", direction: "ascending" }],
-  })
+  const result = useRows(tracking, ({ post, time }) => ({
+    filter: {
+      ...(post ? { propertyId: post.id } : { key: "post" }),
+      relation: { contains: row.page },
+    },
+    sorts: [{ ...(time ? { propertyId: time.id } : { key: "time" }), direction: "ascending" }],
+  }))
   const samples = result.items.flatMap((item) => {
     const views = numeric(item, "views")
-    return views === null ? [] : [{ views, time: Date.parse(label(item, "time")) }]
+    return views === null
+      ? []
+      : [{ views, hours: numeric(item, "hours"), time: Date.parse(label(item, "time")) }]
   })
   return (
     <>
-      {pending(result) ?? <Arc data={curve(samples, label(row, "postId"))} />}
+      <Mappings states={[result]} />
+      {pending(result) ?? <Arc data={curve(samples, label(row, "postId"), label(row, "posted"))} />}
       {result.hasMore && <Limit>Chart limited to the first 999 observations.</Limit>}
       <dl className="engagement">
         {(
@@ -188,6 +207,7 @@ function Post({ row }: { row: Row }) {
             ["likes", "Likes", Heart],
             ["reposts", "Reposts", Repeat2],
             ["replies", "Replies", MessageCircle],
+            ["quotes", "Quotes", Quote],
             ["bookmarks", "Bookmarks", Bookmark],
           ] as const
         ).map(([key, text, Icon]) => {
@@ -226,6 +246,7 @@ function App() {
           </div>
         )}
       </Header>
+      <Mappings states={[result]} />
       {pending(result) ??
         (row ? (
           <Post key={id(row)} row={row} />

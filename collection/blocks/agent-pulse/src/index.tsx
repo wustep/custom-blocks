@@ -5,21 +5,32 @@ import type {
   NotionDataSourcePropertyFilter,
 } from "@notionhq/custom-blocks/data-sources"
 import { connect, label, useRows, type Row } from "../../shared/notion"
-import { Choice, Header, Limit, mount, Notice, Peek, pending, useToday } from "../../shared/ui"
+import {
+  Choice,
+  Header,
+  Limit,
+  mount,
+  Mappings,
+  Notice,
+  Peek,
+  pending,
+  useToday,
+} from "../../shared/ui"
 import { localDay, shiftDay, shortDate } from "../../shared/date"
-import { sources } from "../../../src/sources"
+import type { Columns } from "../../shared/bindings"
 import { historyDays, pulse } from "./pulse"
 import "./index.css"
 
 const log = connect("log")
-const stamp: string = sources.log.properties.time.type
-function windowQuery(first: string, last: string) {
+function windowQuery(first: string, last: string, columns: Columns) {
   function boundary(day: string, op: "onOrAfter" | "before"): NotionDataSourcePropertyFilter {
     const value = new Date(day + "T00:00:00").toISOString()
     const bound = op === "before" ? { before: value } : { onOrAfter: value }
-    return stamp === "created_time"
-      ? { key: "time", createdTime: bound }
-      : { key: "time", date: bound }
+    const time = columns.time
+    if (!time) return { key: "time", createdTime: bound }
+    return time.type === "created_time"
+      ? { propertyId: time.id, createdTime: bound }
+      : { propertyId: time.id, date: bound }
   }
   return { filter: { and: [boundary(first, "onOrAfter"), boundary(shiftDay(last, 1), "before")] } }
 }
@@ -52,7 +63,7 @@ function AgentRows({
         {limited ? (
           <small>Partial activity</small>
         ) : (
-          <div className="switch">
+          <div className="switch" role="group" aria-label="Agent filter">
             <button aria-pressed={!onlyQuiet} onClick={() => filter(false)}>
               All {agents.length}
             </button>
@@ -109,6 +120,16 @@ function AgentRows({
                 <div className={quiet && !limited ? "quiet" : ""} key={name}>
                   <button
                     className="agent-grid agent"
+                    aria-label={
+                      name +
+                      (quiet && !limited ? ", quiet" : "") +
+                      ", " +
+                      (focus === null
+                        ? total + " actions in 14 days"
+                        : counts[focus] + " actions on " + shortDate(days[focus])) +
+                      ", last seen " +
+                      shortDate(latest.day)
+                    }
                     aria-expanded={open === name}
                     onClick={() => expand(open === name ? "" : name)}
                   >
@@ -117,7 +138,7 @@ function AgentRows({
                       <b className="cut">{name}</b>
                       <ChevronDown size={13} />
                     </span>
-                    <span className="bars">
+                    <span className="bars" aria-hidden="true">
                       {counts.map((n, i) => (
                         <span
                           key={i}
@@ -137,7 +158,7 @@ function AgentRows({
                     </span>
                   </button>
                   {open === name && (
-                    <div className="detail">
+                    <div className="detail" role="region" aria-label={name + " activity"}>
                       <Peek row={latest.row} name={"last action by " + name}>
                         <span>{label(latest.row, "action") || "Last action"}</span>
                       </Peek>
@@ -182,17 +203,17 @@ function AgentRows({
 }
 
 // For busy logs, partition by local day. Even with the window query this uses only 29 row subscriptions.
-function Daily({ days }: { days: string[] }) {
+function Daily({ days, columns }: { days: string[]; columns: Columns }) {
   const [results, setResults] = useState<Record<string, DataSourceQuerySnapshot>>({})
   useEffect(() => {
     const stop = days.map((day) =>
-      log.source.createQuery(windowQuery(day, day)).subscribe({
+      log.source.createQuery(windowQuery(day, day, columns)).subscribe({
         limit: 999,
         onSnapshot: (snapshot) => setResults((prev) => ({ ...prev, [day]: snapshot })),
       }),
     )
     return () => stop.forEach((fn) => fn())
-  }, [days])
+  }, [days, columns])
   const data = days.map((day) => results[day])
   if (data.some((d) => d?.status === "error"))
     return <Notice error>Could not load daily logs. Check access to Agent Log.</Notice>
@@ -200,7 +221,7 @@ function Daily({ days }: { days: string[] }) {
   return (
     <AgentRows
       days={days}
-      items={data.flatMap((d) => d.items)}
+      items={data.flatMap((d) => d.items.map((row) => ({ ...row, columns })))}
       limited={data.some((d) => d.hasMore)}
     />
   )
@@ -208,14 +229,18 @@ function Daily({ days }: { days: string[] }) {
 function App() {
   const today = useToday()
   const days = useMemo(() => historyDays(today), [today])
-  const result = useRows(log, windowQuery(days[0], today))
+  const result = useRows(log, (columns) => windowQuery(days[0], today, columns))
   return (
-    pending(result) ??
-    (result.hasMore ? (
-      <Daily days={days} />
-    ) : (
-      <AgentRows days={days} items={result.items} limited={false} />
-    ))
+    pending(result) ?? (
+      <>
+        <Mappings states={[result]} />
+        {result.hasMore ? (
+          <Daily days={days} columns={result.columns} />
+        ) : (
+          <AgentRows days={days} items={result.items} limited={false} />
+        )}
+      </>
+    )
   )
 }
 mount(<App />)

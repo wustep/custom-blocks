@@ -193,3 +193,18 @@
     grid-template-columns: minmax(0, 1fr) 42% 45px;
   }
 }
+.agent[aria-expanded="true"] {
+  background: var(--bg-muted);
+}
+.agent[aria-expanded="true"] + .detail {
+  padding: 6px 7px;
+  background: var(--bg-muted);
+}
+.quiet .bars i:not([data-empty="true"]) {
+  background: var(--orange);
+}
+@media (pointer: coarse) {
+  .identity svg {
+    visibility: visible;
+  }
+}

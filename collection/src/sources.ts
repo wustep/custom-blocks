@@ -1,28 +1,29 @@
-// Choose matching column types here before deployment if a source uses a variant.
-// Property names and connections are chosen in Notion's Data access panel.
 export const sources = {
   posts: {
     name: "X Posts",
     properties: {
       name: { name: "Name", type: "title" },
       postId: { name: "Post ID", type: "rich_text" },
+      posted: { name: "Posted", type: "date" },
       impressions: { name: "Impressions", type: "number" },
       likes: { name: "Likes", type: "number" },
       reposts: { name: "Reposts", type: "number" },
       replies: { name: "Replies", type: "number" },
+      quotes: { name: "Quotes", type: "number" },
       bookmarks: { name: "Bookmarks", type: "number" },
     },
   },
   tracking: {
     name: "X View Tracking",
     properties: {
-      post: { name: "Post", type: "relation", description: "Link to the post in X Posts." },
+      post: { name: "X Post", type: "relation", description: "Link to the post in X Posts." },
+      hours: { name: "Hours since posting", type: "number" },
       views: {
         name: "Views",
         type: "number",
         description: "Cumulative impressions at this observation.",
       },
-      time: { name: "Measured at", type: "date" }, // date or created_time
+      time: { name: "Recorded at", type: "date" },
     },
   },
   words: {
@@ -50,23 +51,26 @@ export const sources = {
     properties: {
       action: { name: "Action", type: "title" },
       agent: { name: "Agent", type: "select" },
-      time: { name: "Logged at", type: "created_time" }, // created_time or date
+      time: { name: "Created Time", type: "created_time" },
     },
   },
   predictions: {
     name: "Predictions",
     properties: {
-      question: { name: "Prediction", type: "title" },
-      chance: { name: "Probability", type: "number" },
-      resolve: { name: "Resolve date", type: "date" },
-      outcome: { name: "Outcome", type: "select" }, // select or status
+      question: { name: "Name", type: "title" },
+      chance: { name: "P", type: "number" },
+      resolve: { name: "Date", type: "date" },
+      outcome: { name: "Status", type: "status" },
+      archived: { name: "Archived", type: "checkbox" },
     },
   },
   films: {
     name: "Films",
     properties: {
-      name: { name: "Name", type: "title" },
-      rating: { name: "Rating", type: "number" }, // number or select
+      name: { name: "Title", type: "title" },
+      rating: { name: "Rating", type: "select" },
+      status: { name: "Status", type: "select" },
+      minutes: { name: "Runtime minutes", type: "number" },
     },
   },
 } as const

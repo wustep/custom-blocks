@@ -1,6 +1,12 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { pair, eligible, shuffle, readRating } from "../blocks/double-feature/src/program.ts"
+import {
+  pair,
+  eligible,
+  shuffle,
+  readRating,
+  duration,
+} from "../blocks/double-feature/src/program.ts"
 const films = ["Alpha", "Beta", "Gamma", "Delta", "alpha"].map((name, i) => ({
   name,
   key: String(i),
@@ -43,4 +49,12 @@ test("three-film pools can rotate either partner", () => {
     shuffle(pool, current, "", () => 0.9),
     ["2", "1"],
   )
+})
+test("parse half stars including a half on its own and only total known runtimes", () => {
+  assert.equal(readRating(null, "★★★★½"), 4.5)
+  assert.equal(readRating(null, "½"), 0.5)
+  assert.equal(readRating(null, " ⭐ ⭐ ½ "), 2.5)
+  assert.equal(readRating(null, "½½"), null)
+  assert.equal(duration([{ minutes: 79 }, { minutes: 95 }]), "2h 54m")
+  assert.equal(duration([{ minutes: null }, { minutes: 95 }]), "")
 })

@@ -41,11 +41,23 @@ const posts = [
     tracking.push({
       id: "sample-" + i + "-" + h,
       post: [{ id, table: "block" }],
+      hours: h,
       time: new Date(start + h * hour).toISOString(),
       views: Math.round((impressions * growth(h)) / growth(hours)),
     })
   }
-  return { id, name, postId, impressions, likes, reposts, replies, bookmarks }
+  return {
+    id,
+    name,
+    postId,
+    posted: new Date(start).toISOString(),
+    impressions,
+    likes,
+    reposts,
+    replies,
+    quotes: 12 - i * 4,
+    bookmarks,
+  }
 })
 sample("posts", posts)
 sample("tracking", tracking, {
@@ -157,9 +169,10 @@ for (const [chance, yes, total] of [
     predictions.push({
       id: "past-" + n,
       question: "Will plot " + n + " flower before the first frost?",
-      chance,
+      chance: Math.round(chance * 100),
+      archived: false,
       resolve: day(-n),
-      outcome: j < yes ? "Yes" : "No",
+      outcome: j < yes ? "Correct" : "Incorrect",
     })
   }
 }
@@ -169,7 +182,22 @@ for (const [question, chance, days] of [
   ["Will the garden yield 30 kg of tomatoes?", 0.35, 6],
   ["Will the library extend its hours?", 0.45, 20],
 ])
-  predictions.push({ id: "open-" + days, question, chance, resolve: day(days), outcome: "Open" })
+  predictions.push({
+    id: "open-" + days,
+    question,
+    chance: Math.round(chance * 100),
+    archived: false,
+    resolve: day(days),
+    outcome: days ? "Not started" : "Ongoing",
+  })
+predictions.push({
+  id: "removed",
+  question: "Will the old bridge close?",
+  chance: 100,
+  archived: true,
+  resolve: day(-1),
+  outcome: "Incorrect",
+})
 sample("predictions", predictions)
 
 sample(
@@ -187,5 +215,11 @@ sample(
     ["An Ocean of Ink", 3.5],
     ["Out Past the Dunes", 4.5],
     ["Silver Apricot", 2],
-  ].map(([name, rating], i) => ({ id: "movie-" + i, name, rating })),
+  ].map(([name, rating], i) => ({
+    id: "movie-" + i,
+    name,
+    rating: i === 11 ? "" : "★".repeat(rating) + (rating % 1 ? "½" : ""),
+    status: i === 11 ? "Watchlist" : "Watched",
+    minutes: 91 + ((i * 23) % 39),
+  })),
 )
