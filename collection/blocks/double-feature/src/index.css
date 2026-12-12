@@ -1,0 +1,111 @@
+#root {
+  --accent: var(--orange);
+}
+main {
+  max-width: 820px;
+}
+.tickets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3cqi, 22px);
+}
+article {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+  mask:
+    radial-gradient(circle at left calc(100% - 49px), transparent 5px, black 5.6px) left/51% 100%
+      no-repeat,
+    radial-gradient(circle at right calc(100% - 49px), transparent 5px, black 5.6px) right/51% 100%
+      no-repeat;
+}
+.print {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.caption {
+  padding: 0 14px;
+}
+.bill-title,
+.stub,
+.program {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bill-title {
+  padding: 8px 0;
+  gap: 2px;
+}
+.bill-title .choice {
+  margin-left: -5px;
+}
+.bill-title select {
+  box-shadow: none;
+  font-size: clamp(15px, 2.8cqi, 20px);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  padding-left: 5px;
+  max-width: 100%;
+  field-sizing: content;
+}
+.stub {
+  height: 49px;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+  font-weight: 550;
+}
+.stub .inline {
+  gap: 5px;
+}
+.stub .inline svg {
+  color: var(--orange);
+}
+.stub button {
+  color: var(--muted);
+}
+.stub button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--ink);
+}
+.stub button[aria-pressed="true"] svg {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.program {
+  padding-top: 18px;
+  font-size: 13px;
+}
+@container (max-width:470px) {
+  .tickets {
+    grid-template-columns: 100%;
+  }
+  article {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+    mask: none;
+  }
+  .print {
+    height: 100%;
+    object-fit: cover;
+  }
+  .caption {
+    padding: 0 8px;
+  }
+  .bill-title {
+    padding: 4px 0;
+  }
+  .stub {
+    height: 42px;
+  }
+}
+@container (max-width:320px) {
+  article {
+    display: block;
+  }
+  .print {
+    height: auto;
+  }
+}
