@@ -16,22 +16,27 @@ export function connect(key: Source) {
   return { key, source: NotionDataSource.fromKey(key) }
 }
 
+// Wait for column IDs before starting filters or sorts on a read-only source.
+const waiting = { subscribe: () => () => {} }
+
 export function useRows(
   { key, source }: ReturnType<typeof connect>,
   options?: (columns: Columns) => DataSourceQueryOptions,
 ) {
   const [meta, setMeta] = useState<DataSourceState>({ status: "success", type: "loading" })
   useEffect(() => source.subscribe(setMeta), [source])
+  const [overrides, change] = useState<Record<string, string>>({})
   const slot = sources[key].name + " [" + key + "]"
   const mapping = useMemo(
     () =>
       meta.status === "success" && meta.type === "available"
-        ? resolveColumns(key, meta)
+        ? resolveColumns(key, meta, overrides)
         : undefined,
-    [key, meta],
+    [key, meta, overrides],
   )
   const columns = mapping?.columns ?? {}
-  const result = useQuerySubscription(source.createQuery(options?.(columns)), { limit: 999 })
+  const query = mapping && !mapping.problem ? source.createQuery(options?.(columns)) : waiting
+  const result = useQuerySubscription(query, { limit: 999 })
   let problem = mapping?.problem
   if (meta.status === "error") {
     problem = "Could not read " + slot + ". Check Data access and permissions."
@@ -64,6 +69,9 @@ export function useRows(
     items,
     columns,
     note: mapping?.note,
+    repairs: mapping?.repairs,
+    repair: (field: string, value: string) => change((current) => ({ ...current, [field]: value })),
+    reset: Object.keys(overrides).length ? () => change({}) : undefined,
     hasMore: result.hasMore,
     problem,
     loading: result.status === "loading" || (meta.status === "success" && meta.type === "loading"),
@@ -133,4 +141,9 @@ export function tags(row: Row, key: string): string[] {
 
 export function distinct(values: string[]) {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b))
+}
+
+export function relations(row: Row, key: string) {
+  const p = property(row, key)
+  return p?.type === "relation" && !p.restricted ? p.relation.map((link) => link.id) : []
 }

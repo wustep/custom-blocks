@@ -140,7 +140,7 @@ function Audit({ rows, events, partial }: { rows: Row[]; events: Row[]; partial:
 function App() {
   const files = useRows(memories)
   const events = useRows(log, ({ time }) => ({
-    sorts: [{ ...(time ? { propertyId: time.id } : { key: "time" }), direction: "descending" }],
+    sorts: [{ propertyId: time.id, direction: "descending" }],
   }))
   return (
     <SourceView states={[files, events]}>

@@ -27,7 +27,6 @@ function windowQuery(first: string, last: string, columns: Columns) {
     const value = new Date(day + "T00:00:00").toISOString()
     const bound = op === "before" ? { before: value } : { onOrAfter: value }
     const time = columns.time
-    if (!time) return { key: "time", createdTime: bound }
     return time.type === "created_time"
       ? { propertyId: time.id, createdTime: bound }
       : { propertyId: time.id, date: bound }

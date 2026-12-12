@@ -210,9 +210,7 @@ function Player({ rows }: { rows: Row[] }) {
 }
 function App() {
   const data = useRows(runs, ({ started }) => ({
-    sorts: [
-      { ...(started ? { propertyId: started.id } : { key: "started" }), direction: "descending" },
-    ],
+    sorts: [{ propertyId: started.id, direction: "descending" }],
   }))
   return (
     <SourceView states={[data]}>

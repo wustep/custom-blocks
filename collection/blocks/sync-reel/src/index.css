@@ -13,16 +13,17 @@ main {
 .filmstrip:after {
   content: "";
   display: block;
-  margin-inline: 5px;
+  margin-inline: 7px;
   height: 7px;
-  background: radial-gradient(closest-side, #b9b6ae 95%, transparent 100%) center / 17px 7px;
-  mask: repeating-linear-gradient(to right, #000 0 9px, transparent 9px 17px) center / 17px;
+  background: linear-gradient(to right, transparent 23%, #c1c0b9 23% 77%, transparent 77%) 0 0 /
+    17px 100% round;
 }
 .track {
   position: relative;
   display: flex;
   gap: 6px;
-  padding: 9px 8px 7px;
+  padding: 9px 2px 7px;
+  margin-inline: 6px;
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;

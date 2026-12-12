@@ -59,7 +59,7 @@ const posts = [
     bookmarks,
   }
 })
-sample("posts", posts)
+sample("posts", [{ id: randomUUID(), name: "An untimed sketch", posted: day(0) }, ...posts])
 sample("tracking", tracking, {
   post: { ...sources.tracking.properties.post, targetFile: "worker_posts.json" },
 })
@@ -268,7 +268,7 @@ sample(
     idea,
     family,
     dataset,
-    bytes,
+    bytes: bytes ?? undefined,
     notes,
     commit: "demo-" + (i + 1),
     status: bytes ? "done" : "running",
@@ -387,7 +387,7 @@ sample(
     role,
     status,
     vendor,
-    synced: offset === null ? null : day(offset),
+    synced: offset === null ? undefined : day(offset),
   })),
 )
 

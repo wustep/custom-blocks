@@ -1,6 +1,8 @@
 import { useState, type PointerEvent } from "react"
 import { Bookmark, ChartSpline, Heart, MessageCircle, Quote, Repeat2 } from "lucide-react"
-import { connect, id, label, numeric, useRows, type Row } from "../../shared/notion"
+import { useQuerySubscription } from "@notionhq/custom-blocks/react"
+import type { Columns } from "../../shared/bindings"
+import { connect, id, label, numeric, relations, useRows, type Row } from "../../shared/notion"
 import { Choice, Header, Limit, mount, Mappings, Notice, Peek, pending } from "../../shared/ui"
 import { curve, niceStep } from "./curve"
 import "./index.css"
@@ -181,55 +183,81 @@ function Arc({ data }: { data: ReturnType<typeof curve> }) {
   )
 }
 
-function Post({ row }: { row: Row }) {
-  const result = useRows(tracking, ({ post, time }) => ({
-    filter: {
-      ...(post ? { propertyId: post.id } : { key: "post" }),
-      relation: { contains: row.page },
-    },
-    sorts: [{ ...(time ? { propertyId: time.id } : { key: "time" }), direction: "ascending" }],
-  }))
-  const samples = result.items.flatMap((item) => {
+// Keep a focused query for long histories that exceed the overview limit.
+function History({ row, columns }: { row: Row; columns: Columns }) {
+  const result = useQuerySubscription(
+    tracking.source.createQuery({
+      filter: { propertyId: columns.post.id, relation: { contains: row.page } },
+      sorts: [{ propertyId: columns.time.id, direction: "ascending" }],
+    }),
+    { limit: 999 },
+  )
+  if (result.status === "error")
+    return <Notice error>Check the X Post relation in X View Tracking [tracking].</Notice>
+  if (result.status === "loading") return <Notice>Loading view history…</Notice>
+  return (
+    <>
+      <Chart row={row} items={result.items.map((item) => ({ ...item, columns }))} />
+      {result.hasMore && <Limit>Chart limited to the first 999 observations.</Limit>}
+    </>
+  )
+}
+function Chart({ row, items }: { row: Row; items: Row[] }) {
+  const samples = items.flatMap((item) => {
     const views = numeric(item, "views")
     return views === null
       ? []
       : [{ views, hours: numeric(item, "hours"), time: Date.parse(label(item, "time")) }]
   })
+  return <Arc data={curve(samples, label(row, "postId"), label(row, "posted"))} />
+}
+function Engagement({ row }: { row: Row }) {
   return (
-    <>
-      <Mappings states={[result]} />
-      {pending(result) ?? <Arc data={curve(samples, label(row, "postId"), label(row, "posted"))} />}
-      {result.hasMore && <Limit>Chart limited to the first 999 observations.</Limit>}
-      <dl className="engagement">
-        {(
-          [
-            ["impressions", "Impressions", ChartSpline],
-            ["likes", "Likes", Heart],
-            ["reposts", "Reposts", Repeat2],
-            ["replies", "Replies", MessageCircle],
-            ["quotes", "Quotes", Quote],
-            ["bookmarks", "Bookmarks", Bookmark],
-          ] as const
-        ).map(([key, text, Icon]) => {
-          const n = numeric(row, key)
-          return (
-            <div key={key}>
-              <dt>
-                <Icon size={14} />
-                {text}
-              </dt>
-              <dd>{n === null ? "—" : fmt(n)}</dd>
-            </div>
-          )
-        })}
-      </dl>
-    </>
+    <dl className="engagement">
+      {(
+        [
+          ["impressions", "Impressions", ChartSpline],
+          ["likes", "Likes", Heart],
+          ["reposts", "Reposts", Repeat2],
+          ["replies", "Replies", MessageCircle],
+          ["quotes", "Quotes", Quote],
+          ["bookmarks", "Bookmarks", Bookmark],
+        ] as const
+      ).map(([key, text, Icon]) => {
+        const n = numeric(row, key)
+        return (
+          <div key={key}>
+            <dt>
+              <Icon size={14} />
+              {text}
+            </dt>
+            <dd>{n === null ? "—" : fmt(n)}</dd>
+          </div>
+        )
+      })}
+    </dl>
   )
 }
 function App() {
   const result = useRows(posts)
   const [selected, select] = useState("")
-  const row = result.items.find((item) => id(item) === selected) ?? result.items[0]
+  const history = useRows(tracking, ({ time }) => ({
+    sorts: [{ propertyId: time.id, direction: "descending" }],
+  }))
+  const linked = new Map<string, Row[]>()
+  for (const item of history.items) {
+    for (const key of relations(item, "post")) {
+      const group = linked.get(key) ?? []
+      group.push(item)
+      linked.set(key, group)
+    }
+  }
+  // Open a plottable post first, even if the latest post has no samples yet.
+  const row =
+    result.items.find((item) => id(item) === selected) ??
+    result.items.find((item) => (linked.get(id(item))?.length ?? 0) > 1) ??
+    result.items.find((item) => linked.has(id(item))) ??
+    result.items[0]
   return (
     <>
       <Header title="Post Arc" icon={ChartSpline}>
@@ -239,6 +267,7 @@ function App() {
               {result.items.map((item) => (
                 <option key={id(item)} value={id(item)}>
                   {label(item, "name") || "Untitled"}
+                  {!history.hasMore && !linked.has(id(item)) ? " · No data" : ""}
                 </option>
               ))}
             </Choice>
@@ -246,10 +275,17 @@ function App() {
           </div>
         )}
       </Header>
-      <Mappings states={[result]} />
-      {pending(result) ??
+      <Mappings states={[result, history]} />
+      {pending(result, history) ??
         (row ? (
-          <Post key={id(row)} row={row} />
+          <>
+            {history.hasMore ? (
+              <History key={id(row)} row={row} columns={history.columns} />
+            ) : (
+              <Chart key={id(row)} row={row} items={linked.get(id(row)) ?? []} />
+            )}
+            <Engagement row={row} />
+          </>
         ) : (
           <Notice>Add a post to X Posts to see its view history.</Notice>
         ))}

@@ -55,6 +55,17 @@ const aliases: Record<string, string[]> = {
   Rating: ["Stars", "My rating", "Score"],
   "Runtime minutes": ["Runtime", "Minutes", "Duration"],
 }
+// These fields enrich the view but aren't needed to compute its main result.
+const supplemental: Partial<Record<Source, string[]>> = {
+  posts: ["posted", "quotes"],
+  tracking: ["hours"],
+  words: ["example", "pronunciation", "part"],
+  films: ["status", "minutes"],
+  experiments: ["commit", "notes"],
+  memories: ["vendor", "role"],
+  runs: ["notes"],
+}
+
 const alternatives: Record<string, string[]> = {
   date: ["created_time"],
   created_time: ["date"],
@@ -64,11 +75,17 @@ const alternatives: Record<string, string[]> = {
 }
 const normalize = (s: string) => s.toLowerCase().replace(/[\s_-]+/g, "")
 
-export function resolveColumns(source: Source, schema: Schema) {
+export type Repair = { key: string; name: string; options: Column[] }
+export function resolveColumns(
+  source: Source,
+  schema: Schema,
+  overrides: Record<string, string> = {},
+) {
   const { properties, name } = sources[source]
   const columns: Columns = {}
   const problems: string[] = []
   const changes: string[] = []
+  const repairs: Repair[] = []
   const visible = Object.values(schema.getPropertiesById()).filter((p): p is Column => !!p)
   const bound = new Set(Object.keys(properties).map((key) => schema.getPropertyByKey(key)?.id))
   for (const [key, prop] of Object.entries(properties)) {
@@ -84,17 +101,19 @@ export function resolveColumns(source: Source, schema: Schema) {
       const candidates = exact.length
         ? exact
         : options.filter((p) => prop.type === "title" || names.includes(normalize(p.name)))
-      if (candidates.length === 1) {
-        match = candidates[0]
-        bound.add(match.id)
-      }
+      match =
+        options.find((p) => p.id === overrides[key]) ??
+        (candidates.length === 1 ? candidates[0] : null)
+      if (match) bound.add(match.id)
+      else repairs.push({ key, name: prop.name, options })
     }
     if (!match || (source === "reviews" ? match.type !== prop.type : !types.includes(match.type))) {
-      problems.push(prop.name + " (" + prop.type.replaceAll("_", " ") + ")")
+      if (supplemental[source]?.includes(key)) changes.push("Missing " + prop.name)
+      else problems.push(prop.name + " (" + prop.type.replaceAll("_", " ") + ")")
       continue
     }
     columns[key] = match
-    if (!direct || match.name !== prop.name || match.type !== prop.type)
+    if (overrides[key] || match.name !== prop.name || match.type !== prop.type)
       changes.push(
         prop.name +
           " → " +
@@ -105,8 +124,11 @@ export function resolveColumns(source: Source, schema: Schema) {
   const slot = name + " [" + source + "]"
   return {
     columns,
+    repairs: repairs.map((r) => ({ ...r, options: r.options.filter((c) => !bound.has(c.id)) })),
     problem: problems.length
-      ? "Check " + slot + " in Data access. Map " + problems.join(", ") + "."
+      ? (source === "reviews" ? "Check " + slot + " in Data access. Map " : slot + " needs ") +
+        problems.join(", ") +
+        "."
       : undefined,
     note: changes.length ? slot + " · " + changes.join(", ") : undefined,
   }

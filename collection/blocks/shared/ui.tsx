@@ -5,7 +5,7 @@ import { openPage } from "@notionhq/custom-blocks/navigation"
 import { ArrowUpRight, ChevronDown, CircleAlert, LoaderCircle, type LucideIcon } from "lucide-react"
 import { createRoot } from "react-dom/client"
 import { useState, useEffect, type ReactNode } from "react"
-import type { Row } from "./notion"
+import type { Row, useRows } from "./notion"
 import { dayKey } from "./date"
 import "./style.css"
 
@@ -66,12 +66,53 @@ export function Notice({ children, error = false }: { children: ReactNode; error
   )
 }
 
-export function pending(...states: { loading: boolean; problem?: string }[]) {
+type State = ReturnType<typeof useRows>
+function Repair({ state: { repairs, repair, reset } }: { state: State }) {
+  if (!repairs?.length) return null
+  return (
+    <div className="repair">
+      {repairs.some((r) => r.options.length > 0) && <small>Choose a column for this view.</small>}
+      {repairs.map(({ key, name, options }) =>
+        options.length ? (
+          <label key={key}>
+            {name}
+            <Choice label={"Map " + name} value="" change={(value) => repair(key, value)}>
+              <option value="" disabled>
+                Choose column
+              </option>
+              {options.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </Choice>
+          </label>
+        ) : (
+          <small key={key}>Check the source and access to {name}.</small>
+        ),
+      )}
+      {reset && (
+        <button className="outline" onClick={reset}>
+          Reset choices
+        </button>
+      )}
+    </div>
+  )
+}
+export function pending(...states: State[]) {
   const problem = states
     .map((s) => s.problem)
     .filter(Boolean)
     .join(" ")
-  if (problem) return <Notice error>{problem}</Notice>
+  if (problem)
+    return (
+      <Notice error>
+        {problem}
+        {states.map((state, i) => (
+          <Repair key={i} state={state} />
+        ))}
+      </Notice>
+    )
   if (states.some((s) => s.loading)) return <Loading />
   return null
 }
@@ -123,26 +164,27 @@ export function Choice({
   )
 }
 
-export function Mappings({ states }: { states: { note?: string }[] }) {
-  const notes = states.flatMap((s) => (s.note ? [s.note] : []))
+export function Mappings({ states }: { states: State[] }) {
+  const notes = states.filter((s) => s.note && !s.problem)
   if (!notes.length) return null
   return (
     <div className="mappings" role="status">
-      Using alternate properties
-      {notes.map((note) => (
-        <div key={note}>{note}</div>
+      Property mappings
+      {notes.map((state) => (
+        <div key={state.note}>
+          {state.note}
+          {state.repairs?.length ? (
+            <Repair state={state} />
+          ) : (
+            state.reset && <button onClick={state.reset}>Reset choices</button>
+          )}
+        </div>
       ))}
     </div>
   )
 }
 
-export function SourceView({
-  states,
-  children,
-}: {
-  states: { loading: boolean; problem?: string; note?: string; hasMore: boolean }[]
-  children: ReactNode
-}) {
+export function SourceView({ states, children }: { states: State[]; children: ReactNode }) {
   return (
     pending(...states) ?? (
       <>
