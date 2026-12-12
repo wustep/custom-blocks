@@ -1,0 +1,190 @@
+// The shell keeps edits in memory. Never overwrite an existing local sample file.
+import { mkdirSync, writeFileSync } from "node:fs"
+import { sources } from "../src/sources.ts"
+import { dayKey, shiftDay } from "../blocks/shared/date.ts"
+
+mkdirSync("data", { recursive: true })
+const today = dayKey(new Date())
+const day = (n) => shiftDay(today, n)
+const hour = 3600_000
+function sample(key, rows, extra = {}) {
+  const { name, properties } = sources[key]
+  const schema = { ...properties, ...extra }
+  const file = "data/worker_" + key + ".json"
+  try {
+    writeFileSync(file, JSON.stringify({ type: "worker", name, schema, rows }, null, 2) + "\n", {
+      flag: "wx",
+    })
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error
+    console.log("Keeping " + file)
+  }
+}
+
+const tracking = []
+const posts = [
+  ["A pocket guide to the night sky", 48620, 2164, 368, 81, 927, 144],
+  ["What a year of drawing every morning taught me", 19407, 904, 121, 37, 406, 105],
+  ["A little tool for swapping plant cuttings", 6872, 392, 64, 28, 151, 52],
+].map(([name, impressions, likes, reposts, replies, bookmarks, hours], i) => {
+  const id = "demo-post-" + i
+  const start = Date.now() - hours * hour
+  const postId = String(BigInt(start - 1288834974657) << 22n)
+  const growth = (h) =>
+    1 -
+    Math.exp(-h / (14 + i * 8)) +
+    0.22 / (1 + Math.exp(-(h - 43) / 3)) +
+    0.14 / (1 + Math.exp(-(h - 86) / 4)) +
+    0.001 * h
+  for (let h = 0; h <= hours; h++) {
+    tracking.push({
+      id: "sample-" + i + "-" + h,
+      post: [{ id, table: "block" }],
+      time: new Date(start + h * hour).toISOString(),
+      views: Math.round((impressions * growth(h)) / growth(hours)),
+    })
+  }
+  return { id, name, postId, impressions, likes, reposts, replies, bookmarks }
+})
+sample("posts", posts)
+sample("tracking", tracking, {
+  post: { ...sources.tracking.properties.post, targetFile: "worker_posts.json" },
+})
+
+const words = [
+  [
+    "liminal",
+    "adjective",
+    "LIM-uh-nuhl",
+    "At the threshold between two states or places.",
+    "The empty station felt liminal, somewhere between sleep and the start of the day.",
+  ],
+  [
+    "lacuna",
+    "noun",
+    "luh-KYOO-nuh",
+    "A gap where something is missing, especially in a text.",
+    "A lacuna in the records left us guessing who owned the garden.",
+  ],
+  [
+    "salient",
+    "adjective",
+    "SAY-lee-uhnt",
+    "Especially noticeable or important.",
+    "She circled the most salient sentence in the report.",
+  ],
+  [
+    "oblique",
+    "adjective",
+    "oh-BLEEK",
+    "Indirect in meaning or approach.",
+    "He made an oblique reference to the broken window.",
+  ],
+  [
+    "winnow",
+    "verb",
+    "WIN-oh",
+    "To sift through a group to find what is worth keeping.",
+    "We need to winnow our ideas before Friday.",
+  ],
+  [
+    "pellucid",
+    "adjective",
+    "puh-LOO-sid",
+    "Clear enough to see through or easy to understand.",
+    "Her pellucid account made the argument easy to follow.",
+  ],
+  [
+    "coda",
+    "noun",
+    "KOH-duh",
+    "A concluding passage or event.",
+    "An unexpected postcard was a fitting coda to our trip.",
+  ],
+  [
+    "aplomb",
+    "noun",
+    "uh-PLOM",
+    "Calm confidence in a difficult situation.",
+    "She handled the last-minute change with aplomb.",
+  ],
+].map(([word, part, pronunciation, meaning, example], i) => ({
+  id: "vocab-" + i,
+  word,
+  part,
+  pronunciation,
+  meaning,
+  example,
+}))
+sample("words", words)
+sample("reviews", [
+  { id: "review-first", card: words[0].id, interval: 2, due: day(-1) },
+  { id: "review-later", card: words[6].id, interval: 6, due: day(2) },
+])
+
+const log = []
+for (const [agent, action, counts] of [
+  ["Atlas", "Filed the weekly route notes", [5, 9, 7, 0, 6, 10, 4, 8, 7, 12, 8, 11, 9, 3]],
+  ["Beacon", "Checked the tide tables", [7, 4, 3, 8, 2, 5, 6, 3, 5, 4, 0, 0, 0, 0]],
+  ["Finch", "Sorted the field recordings", [0, 2, 6, 4, 0, 2, 6, 4, 0, 3, 4, 6, 3, 2]],
+  ["Marble", "Updated the sample catalogue", [3, 0, 4, 2, 4, 4, 6, 2, 0, 0, 0, 0, 0, 0]],
+  ["Orbit", "Sent the morning digest", [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+  ["Sprout", "Logged greenhouse temperatures", [2, 3, 4, 3, 6, 2, 1, 4, 6, 5, 4, 7, 6, 0]],
+  ["Tally", "Counted unclaimed orders", [0, 4, 0, 0, 2, 0, 0, 5, 0, 0, 3, 0, 0, 0]],
+]) {
+  counts.forEach((count, i) => {
+    for (let j = 0; j < count; j++) {
+      const midnight = new Date(day(i - 13) + "T00:00:00").getTime()
+      const end = i === 13 ? Date.now() : midnight + 21 * hour
+      const time = new Date(midnight + ((end - midnight) * (j + 1)) / (count + 1)).toISOString()
+      log.push({ id: "event-" + log.length, agent, action, time })
+    }
+  })
+}
+sample("log", log)
+
+const predictions = []
+for (const [chance, yes, total] of [
+  [0.1, 1, 10],
+  [0.3, 4, 10],
+  [0.5, 6, 12],
+  [0.7, 8, 14],
+  [0.9, 11, 12],
+]) {
+  for (let j = 0; j < total; j++) {
+    const n = predictions.length + 1
+    predictions.push({
+      id: "past-" + n,
+      question: "Will plot " + n + " flower before the first frost?",
+      chance,
+      resolve: day(-n),
+      outcome: j < yes ? "Yes" : "No",
+    })
+  }
+}
+for (const [question, chance, days] of [
+  ["Will the river trail reopen this week?", 0.75, 0],
+  ["Will the ceramics workshop sell out?", 0.6, 2],
+  ["Will the garden yield 30 kg of tomatoes?", 0.35, 6],
+  ["Will the library extend its hours?", 0.45, 20],
+])
+  predictions.push({ id: "open-" + days, question, chance, resolve: day(days), outcome: "Open" })
+sample("predictions", predictions)
+
+sample(
+  "films",
+  [
+    ["The Last Ferry", 5],
+    ["Orbit in Blue", 4.5],
+    ["A Small Eclipse", 4],
+    ["Rooftop Almanac", 3.5],
+    ["Northbound Letters", 4],
+    ["Slow Telegraph", 4.5],
+    ["The Borrowed Bell", 3],
+    ["Citrus Season", 5],
+    ["The Paper Parade", 4],
+    ["An Ocean of Ink", 3.5],
+    ["Out Past the Dunes", 4.5],
+    ["Silver Apricot", 2],
+  ].map(([name, rating], i) => ({ id: "movie-" + i, name, rating })),
+)

@@ -1,0 +1,57 @@
+import { Worker } from "@notionhq/workers"
+import { sources } from "./sources.js"
+
+const worker = new Worker()
+export default worker
+
+function frontend(slug: string, name: string, emoji: string) {
+  return {
+    name,
+    icon: { type: "emoji" as const, emoji },
+    slashCommand: slug,
+    path: "./blocks/" + slug,
+    command: "npx vite build",
+    output: "dist",
+    version: 1 as const,
+  }
+}
+
+worker.customBlock("postArc", {
+  ...frontend("post-arc", "Post Arc", "📈"),
+  description: "See how quickly a post reached its audience and what happened after day three.",
+  dataSources: { posts: sources.posts, tracking: sources.tracking },
+  grants: [{ action: "page.read", resource: ["data_source:posts", "data_source:tracking"] }],
+})
+
+worker.customBlock("wordRecall", {
+  ...frontend("word-recall", "Word Recall", "📇"),
+  description: "Practice recalling words in context and schedule the next review.",
+  dataSources: { words: sources.words, reviews: sources.reviews },
+  grants: [
+    { action: "page.read", resource: ["data_source:words", "data_source:reviews"] },
+    { action: "page.insert", resource: "data_source:reviews" },
+    { action: "page.update", resource: "data_source:reviews" },
+  ],
+})
+
+worker.customBlock("agentPulse", {
+  ...frontend("agent-pulse", "Agent Pulse", "📡"),
+  description: "Spot unusual silences and inspect two weeks of daily activity per agent.",
+  dataSources: { log: sources.log },
+  grants: [{ action: "page.read", resource: "data_source:log" }],
+})
+
+worker.customBlock("forecastCheck", {
+  ...frontend("forecast-check", "Forecast Check", "🎯"),
+  description:
+    "Compare predictions with results, check your Brier score and see what resolves next.",
+  dataSources: { predictions: sources.predictions },
+  grants: [{ action: "page.read", resource: "data_source:predictions" }],
+})
+
+worker.customBlock("doubleFeature", {
+  ...frontend("double-feature", "Double Feature", "🎬"),
+  description: "Build a double bill from your film log. Keep a favorite and shuffle its companion.",
+  dataSources: { films: sources.films },
+  grants: [{ action: "page.read", resource: "data_source:films" }],
+})
