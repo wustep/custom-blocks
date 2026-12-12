@@ -86,3 +86,10 @@ worker.customBlock("memoryAudit", {
   dataSources: { memories: sources.memories, log: sources.log },
   grants: [{ action: "page.read", resource: ["data_source:memories", "data_source:log"] }],
 })
+
+worker.customBlock("syncReel", {
+  ...frontend("sync-reel", "Sync Reel", "🎞️"),
+  description: "Step through film sync runs and jump directly to changes and import errors.",
+  dataSources: { runs: sources.runs },
+  grants: [{ action: "page.read", resource: "data_source:runs" }],
+})

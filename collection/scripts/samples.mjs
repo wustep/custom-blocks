@@ -390,3 +390,28 @@ sample(
     synced: offset === null ? null : day(offset),
   })),
 )
+
+sample(
+  "runs",
+  [
+    [0, 0, 0, "No changes since the last import."],
+    [2, 3, 0, "Added two matinees and refreshed the cast list."],
+    [1, 0, 0, "Imported the latest screening."],
+    [0, 0, 1, "Skipped a row with no title."],
+    [0, 2, 0, "Refreshed two reviews."],
+    [0, 0, 0, "No new entries."],
+    [3, 1, 0, "Imported the weekend programme."],
+    [0, 2, 1, "One rating could not be read. Other changes were saved."],
+    [0, 0, 0, "No new entries."],
+    [0, 4, 0, "Refreshed four viewing dates."],
+    [2, 6, 0, "Imported two films and refreshed six reviews. All entries matched."],
+  ].map(([added, updated, errors, notes], i) => ({
+    id: "sync-" + i,
+    run: "Import " + (301 + i),
+    started: new Date(day(i - 11) + "T18:15:00").toISOString(),
+    added,
+    updated,
+    errors,
+    notes,
+  })),
+)

@@ -120,4 +120,15 @@ export const sources = {
       synced: { name: "Last synced", type: "date" },
     },
   },
+  runs: {
+    name: "Film sync runs",
+    properties: {
+      run: { name: "Run ID", type: "title" },
+      started: { name: "Started", type: "date" },
+      added: { name: "Added", type: "number" },
+      updated: { name: "Updated", type: "number" },
+      errors: { name: "Errors", type: "number" },
+      notes: { name: "Notes", type: "rich_text" },
+    },
+  },
 } as const
