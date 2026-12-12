@@ -275,3 +275,51 @@ sample(
     created: day(i - 12),
   })),
 )
+
+sample(
+  "tools",
+  [
+    ["Arc Lamp", "IDE", ["Kite", "Shellkit"], ["Pine", "Opal"], "Local", "Free", "Yes", true],
+    [
+      "Burrow",
+      "Orchestrator",
+      ["Kite", "Scribe", "Folio"],
+      ["Opal", "Dawn"],
+      "Hybrid",
+      "Subscription",
+      "No",
+      false,
+    ],
+    ["Crossbar", "Desktop", ["Shellkit", "Folio"], ["Reed", "Pine"], "Local", "Free", "Yes", false],
+    [
+      "Field Note",
+      "IDE fork",
+      ["Scribe", "Shellkit", "Kite"],
+      ["Dawn"],
+      "Local",
+      "Free",
+      "Yes",
+      false,
+    ],
+    ["Mooring", "Web app", ["Folio", "Kite"], ["Reed"], "Cloud", "Subscription", "No", true],
+    ["Plume", "Extension", ["Kite", "Scribe"], ["Pine"], "Hybrid", "Free", "Yes", false],
+    ["Slate", "CLI", ["Shellkit", "Scribe"], ["Opal"], "Local", "Free", "Yes", true],
+    ["Switchyard", "Desktop", ["Scribe"], ["Pine"], "Local", "Free", "Yes", false, "Deprecated"],
+  ].map(
+    (
+      [name, category, harnesses, models, location, pricing, open, tried, status = "Active"],
+      i,
+    ) => ({
+      id: "tool-" + i,
+      name,
+      category,
+      harnesses,
+      models,
+      location,
+      pricing,
+      open,
+      tried,
+      status,
+    }),
+  ),
+)

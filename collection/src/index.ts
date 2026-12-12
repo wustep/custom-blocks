@@ -62,3 +62,11 @@ worker.customBlock("byteLadder", {
   dataSources: { experiments: sources.experiments },
   grants: [{ action: "page.read", resource: "data_source:experiments" }],
 })
+
+worker.customBlock("toolMatch", {
+  ...frontend("tool-match", "Tool Match", "🧰"),
+  description:
+    "Find active coding tools for a combination of harnesses and compare two side by side.",
+  dataSources: { tools: sources.tools },
+  grants: [{ action: "page.read", resource: "data_source:tools" }],
+})

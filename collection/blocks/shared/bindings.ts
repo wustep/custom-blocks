@@ -9,6 +9,13 @@ type Schema = {
 }
 
 const aliases: Record<string, string[]> = {
+  Category: ["Kind", "Type"],
+  Harnesses: ["Harness", "Supported harnesses"],
+  Models: ["Model", "Supported models"],
+  "Local vs cloud": ["Location", "Environment"],
+  Pricing: ["Price", "Cost"],
+  "Open source": ["OSS"],
+  Tried: ["Tested"],
   "Result bytes": ["Bytes", "Compressed bytes", "Result size"],
   Created: ["Created time", "Date", "Started"],
   "Technique family": ["Technique", "Family"],

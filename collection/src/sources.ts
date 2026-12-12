@@ -86,4 +86,18 @@ export const sources = {
       notes: { name: "Notes", type: "rich_text" },
     },
   },
+  tools: {
+    name: "Coding IDEs & orchestrators",
+    properties: {
+      name: { name: "Name", type: "title" },
+      category: { name: "Category", type: "select" },
+      harnesses: { name: "Harnesses", type: "multi_select" },
+      models: { name: "Models", type: "multi_select" },
+      location: { name: "Local vs cloud", type: "select" },
+      pricing: { name: "Pricing", type: "select" },
+      open: { name: "Open source", type: "select" },
+      tried: { name: "Tried", type: "checkbox" },
+      status: { name: "Status", type: "select" },
+    },
+  },
 } as const
